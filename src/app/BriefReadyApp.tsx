@@ -449,8 +449,17 @@ export default function Home() {
       setNotice("Enter the client's answer before recording it.");
       return;
     }
-    setReplyLog((current) => current.concat("Client answer to '" + question.question + "': " + question.answer.trim()));
-    setNotice("Client answer recorded in this browser session. Re-analyse to refresh evidence and findings.");
+    const answerLine = "Client answer to '" + question.question + "': " + question.answer.trim();
+    setReplyLog((current) => current.includes(answerLine) ? current : current.concat(answerLine));
+    setSummary((current) => {
+      const heading = "\n\nCLIENT CONFIRMED DECISIONS\n";
+      const base = current.split(heading)[0].trimEnd();
+      const answered = questions
+        .filter((item) => item.answer.trim())
+        .map((item) => "- " + item.question + "\n  Client answer: " + item.answer.trim());
+      return base + heading + (answered.length ? answered.join("\n") : "- " + question.question + "\n  Client answer: " + question.answer.trim());
+    });
+    setNotice("Client answer saved to the conversation and added to the project brief.");
   }
 
   function exportText(): string {
