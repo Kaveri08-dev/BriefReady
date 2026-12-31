@@ -673,7 +673,16 @@ export default function Home() {
               </div>
             )}
 
-            <section className="mt-6 rounded-2xl border border-[#E8D8D2] bg-[#F7F8FA] p-5 text-sm leading-6 text-[#65534E]">
+
+            {!analyzed && workspace !== "home" && workspace !== "analysis" && (
+              <section className="rounded-3xl border border-[#F0E3E0] bg-white p-8 text-center shadow-sm sm:p-12">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F8E9E7] text-2xl text-[#A96F78]">✦</div>
+                <h2 className="mt-5 text-2xl font-black text-[#493743]">Your workspace is ready</h2>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Start with a client request in Analysis Studio. Your clarification questions, project brief and change history will appear here once you analyse a message.</p>
+                <button type="button" onClick={() => setWorkspace("analysis")} className="mt-6 rounded-xl bg-[#A96F78] px-5 py-3 text-sm font-bold text-white hover:bg-[#915B65]">Go to Analysis Studio →</button>
+              </section>
+            )}
+            <section id="accuracy-note" className="mt-6 rounded-2xl border border-[#E8D8D2] bg-[#F7F8FA] p-5 text-sm leading-6 text-[#65534E]">
               <h2 className="font-bold">Accuracy and privacy</h2>
               <p className="mt-2">This version uses rule-based pattern matching, not an LLM. It may miss unusual wording. Confirmed items require an exact supporting quote, but a person must still verify the meaning with the client. Replies and edits are held in the active page session and are not saved to an account or database.</p>
             </section>
@@ -695,7 +704,7 @@ export default function Home() {
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-slate-600">
                     <li>No AI/LLM understanding: unusual wording may be missed.</li>
                     <li>No user accounts, cloud database, or cross-device sync.</li>
-                    <li>The five workspaces are focused views in one connected app; they are not separate URL routes yet.</li>
+                    <li>The five workspaces are separate focused screens in this app. Navigation switches the workspace while keeping your project data together.</li>
                     <li>No client invitations, live collaboration, or external integrations.</li>
                   </ul>
                 </div>
