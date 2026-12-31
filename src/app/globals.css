@@ -356,3 +356,55 @@ main footer { color: #8a8296; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Public-facing home story: feature cards and simple product flow */
+main[data-workspace] #landing-story { display: none; }
+main[data-workspace="home"] #landing-story { display: block; }
+.landing-feature-card {
+  box-shadow: 0 8px 24px rgba(49,34,74,.045);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.landing-feature-card:hover {
+  transform: translateY(-3px);
+  border-color: #d3c6ff;
+  box-shadow: 0 14px 30px rgba(49,34,74,.08);
+}
+.landing-feature-icon {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.landing-feature-icon--violet { background: #eee9ff; color: #6849d2; }
+.landing-feature-icon--coral { background: #fff0ec; color: #c96d60; }
+.landing-feature-icon--mint { background: #e5f4ed; color: #34765b; }
+.landing-process {
+  background: linear-gradient(120deg, #fff 0%, #f5f1ff 100%);
+  box-shadow: 0 8px 24px rgba(49,34,74,.04);
+}
+.landing-step-number {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: #eee9ff;
+  color: #5d3acb;
+  font-size: 11px;
+  font-weight: 900;
+}
+.landing-note {
+  border: 1px solid #f4d9d2;
+  background: linear-gradient(110deg, #fff5f1 0%, #fff 78%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-feature-card { transition: none; }
+  .landing-feature-card:hover { transform: none; }
+}
