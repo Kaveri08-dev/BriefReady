@@ -256,7 +256,7 @@ export default function Home() {
     if (!analyzed || !message.trim()) return;
     const item: SavedAnalysis = {
       id: makeId(),
-      title: message.trim().replace(/\\s+/g, " ").slice(0, 58) || "Untitled project",
+      title: message.trim().replace(/\s+/g, " ").slice(0, 58) || "Untitled project",
       createdAt: new Date().toISOString(),
       message, findings, questions, deliverables, completed, summary, replyLog, previousMessage,
     };
