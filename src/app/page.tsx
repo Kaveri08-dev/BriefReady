@@ -497,7 +497,7 @@ export default function Home() {
           <div className="mt-10">
             <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#7F91AD]">Workspace</p>
             <nav className="space-y-1 text-sm">
-              <a href="#overview" className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-3 font-semibold text-white"><span className="text-[#E9C1B8]">◈</span> Overview</a>
+              <a href="#overview" className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-3 font-semibold text-white"><span className="text-[#8BF0E9]">⌂</span> Home</a>
               <a href="#analysis" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>▦</span> Request analysis</a>
               <a href="#spotlight" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>✳</span> Ambiguity spotlight</a>
               <a href="#questions" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>↗</span> Priority questions</a>
@@ -527,8 +527,9 @@ export default function Home() {
               <a href="#client-request" className="rounded-xl bg-[#B8A6DB] px-4 py-2.5 text-xs font-extrabold text-[#25283B] shadow-sm transition hover:bg-[#62519F] sm:text-sm">+ New analysis</a>
             </div>
             <nav className="flex gap-2 overflow-x-auto border-t border-[#EEF2F3] px-4 py-2 lg:hidden">
-              <a href="#overview" className="shrink-0 rounded-lg bg-[#F1EDFA] px-3 py-2 text-xs font-bold text-[#6F638F]">Overview</a>
-              <a href="#analysis" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Analysis</a>
+              <a href="#overview" className="shrink-0 rounded-lg bg-[#F1EDFA] px-3 py-2 text-xs font-bold text-[#6F638F]">Home</a>
+              <a href="#client-request" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">New analysis</a>
+              <a href="#saved-analyses" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">My projects</a>
               <a href="#spotlight" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Spotlight</a>
               <a href="#questions" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Questions</a>
               <a href="#brief" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Brief</a>
