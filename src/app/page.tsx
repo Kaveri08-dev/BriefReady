@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import jsPDF from "jspdf";
 
 type Category = "Confirmed" | "Unclear" | "Missing";
@@ -212,7 +213,16 @@ function compareMessages(oldText: string, newText: string): ChangeReport {
 }
 
 export default function Home() {
-  const [workspace, setWorkspace] = useState<"home" | "analysis" | "clarification" | "brief" | "changes">("home");
+  const router = useRouter();
+  const pathname = usePathname();
+  const routeWorkspace = pathname === "/analysis" ? "analysis" : pathname === "/clarification" ? "clarification" : pathname === "/brief" ? "brief" : pathname === "/changes" ? "changes" : "home";
+  const [workspace, setWorkspaceState] = useState<"home" | "analysis" | "clarification" | "brief" | "changes">(routeWorkspace);
+  function setWorkspace(next: "home" | "analysis" | "clarification" | "brief" | "changes") {
+    setWorkspaceState(next);
+    const path = next === "home" ? "/" : "/" + next;
+    if (pathname !== path) router.push(path, { scroll: false });
+  }
+  const [hydrated, setHydrated] = useState(false);
   const [message, setMessage] = useState("");
   const [findings, setFindings] = useState<Finding[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -229,6 +239,42 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [savedAnalyses, setSavedAnalyses] = useState<SavedAnalysis[]>([]);
   const [savedNotice, setSavedNotice] = useState("");
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("briefready-active-project-v1");
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (typeof data.message === "string") setMessage(data.message);
+        if (Array.isArray(data.findings)) setFindings(data.findings);
+        if (Array.isArray(data.questions)) setQuestions(data.questions);
+        if (Array.isArray(data.deliverables)) setDeliverables(data.deliverables);
+        if (Array.isArray(data.completed)) setCompleted(data.completed);
+        if (typeof data.summary === "string") setSummary(data.summary);
+        if (typeof data.analyzed === "boolean") setAnalyzed(data.analyzed);
+        if (typeof data.clientReply === "string") setClientReply(data.clientReply);
+        if (Array.isArray(data.replyLog)) setReplyLog(data.replyLog);
+        if (typeof data.updateMessage === "string") setUpdateMessage(data.updateMessage);
+        if (data.changeReport) setChangeReport(data.changeReport);
+        if (typeof data.previousMessage === "string") setPreviousMessage(data.previousMessage);
+      }
+    } catch {
+      setNotice("The last workspace session could not be restored.");
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem("briefready-active-project-v1", JSON.stringify({
+        message, findings, questions, deliverables, completed, summary, analyzed,
+        clientReply, replyLog, updateMessage, changeReport, previousMessage,
+      }));
+    } catch {
+      setNotice("Your browser could not preserve this workspace between screens. Export your brief to keep a copy.");
+    }
+  }, [hydrated, message, findings, questions, deliverables, completed, summary, analyzed, clientReply, replyLog, updateMessage, changeReport, previousMessage]);
+
 
   const sourceText = useMemo(
     () => [message, ...replyLog].filter(Boolean).join("\n\n"),
