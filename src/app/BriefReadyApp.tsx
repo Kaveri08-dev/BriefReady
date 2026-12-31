@@ -655,7 +655,7 @@ export default function Home() {
                 </div>
               </section>
             )}
-            <section id="overview" className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#17243A] via-[#607D9B] to-[#7890AA] p-6 text-white shadow-[0_14px_40px_rgba(91,76,134,0.16)] sm:p-9">
+            {workspace === "home" && (\n              <>\n            <section id="overview" className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#17243A] via-[#607D9B] to-[#7890AA] p-6 text-white shadow-[0_14px_40px_rgba(91,76,134,0.16)] sm:p-9">
               
               
               <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,.65fr)] lg:items-center">
@@ -769,7 +769,7 @@ export default function Home() {
               </div>
             </section>
 
-            <section id="client-request" className="mt-6 rounded-2xl border border-[#E8EDF2] bg-white p-5 shadow-[0_4px_18px_rgba(55,45,70,0.045)] sm:p-7">
+              </>\n            )}\n\n            {workspace === "analysis" && (\n            <section id="client-request" className="mt-6 rounded-2xl border border-[#E8EDF2] bg-white p-5 shadow-[0_4px_18px_rgba(55,45,70,0.045)] sm:p-7">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#526B87]">01 / Start here</p><h2 className="mt-1 text-xl font-black sm:text-2xl">Client request</h2><p className="mt-1 text-sm text-slate-500">Paste the original message. Keep the client's words intact.</p></div>
                 <span className="rounded-full bg-[#E8EDF2] px-3 py-1.5 text-xs font-bold text-[#526B87]">Original source</span>
@@ -785,14 +785,14 @@ export default function Home() {
 
             {notice && <p role="status" aria-live="polite" className="mt-4 rounded-xl border border-[#D5DEE7] bg-[#E8EDF2] p-3 text-sm text-[#426D66]">{notice}</p>}
 
-            <section id="saved-analyses" className="mt-7 rounded-3xl border border-[#E8EDF2] bg-white p-5 shadow-[0_12px_35px_rgba(45,52,90,0.06)] sm:p-6">
+            )}\n\n            {workspace === "home" && (\n            <section id="saved-analyses" className="mt-7 rounded-3xl border border-[#E8EDF2] bg-white p-5 shadow-[0_12px_35px_rgba(45,52,90,0.06)] sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#607D9B]">Your workspace</p><h2 className="mt-1 text-xl font-black text-[#17243A]">Your projects</h2><p className="mt-1 text-sm text-slate-500">Pick up where you left off, or start something new.</p></div><span className="rounded-full bg-[#F1F4F7] px-3 py-1.5 text-xs font-bold text-[#607D9B]">{savedAnalyses.length} saved</span></div>
               {savedNotice && <p role="status" className="mt-3 text-xs font-semibold text-[#426D66]">{savedNotice}</p>}
               {savedAnalyses.length ? <div className="mt-4 grid gap-3 md:grid-cols-2">{savedAnalyses.map((item) => <article key={item.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E8EDF2] bg-[#FFFFFF] p-4"><div><p className="text-sm font-bold text-[#17243A]">{item.title}{item.message.length > 58 ? "…" : ""}</p><p className="mt-1 text-xs text-slate-500">{new Date(item.createdAt).toLocaleString()} · {item.findings.length} findings · {item.questions.length} questions</p></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => openSavedAnalysis(item)} className="rounded-xl bg-[#607D9B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#4D6682]">Open analysis</button><button type="button" onClick={() => deleteSavedAnalysis(item.id)} className="rounded-xl border border-[#D5DEE7] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-[#F7F1EF]">Delete</button></div></article>)}</div> : <p className="mt-4 rounded-2xl border border-dashed border-[#D5DEE7] bg-[#FFFFFF] p-4 text-sm text-slate-500">No projects saved yet. Analyse a client request, then choose “Save analysis” to keep it here.</p>}
               <p className="mt-3 text-[11px] leading-5 text-slate-400">Saved only in this browser on this device. It is not synced to an account or cloud. Avoid saving sensitive client information on a shared device.</p>
             </section>
 
-            {analyzed && (
+            )}\n\n            {analyzed && (
               <div id="analysis-results" className="mt-7 space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCEBE7] bg-[#F2F7F5] p-4"><div><p className="text-sm font-bold text-[#426D66]">Your analysis is ready</p><p className="mt-1 text-xs text-[#607D79]">Review the findings, then save a copy to revisit later.</p></div><button type="button" onClick={saveCurrentAnalysis} className="rounded-xl bg-[#607D9B] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#4D6682]">＋ Save project</button></div>
                 <section className="grid gap-3 sm:grid-cols-3">
@@ -884,7 +884,7 @@ export default function Home() {
                 <button type="button" onClick={() => setWorkspace("analysis")} className="mt-6 rounded-xl bg-[#A96F78] px-5 py-3 text-sm font-bold text-white hover:bg-[#915B65]">Go to Analysis Studio →</button>
               </section>
             )}
-            <section id="accuracy-note" className="mt-6 rounded-2xl border border-[#E8D8D2] bg-[#F7F8FA] p-5 text-sm leading-6 text-[#65534E]">
+            {workspace === "home" && (\n            <section id="accuracy-note" className="mt-6 rounded-2xl border border-[#E8D8D2] bg-[#F7F8FA] p-5 text-sm leading-6 text-[#65534E]">
               <h2 className="font-bold">Accuracy and privacy</h2>
               <p className="mt-2">This version uses rule-based pattern matching, not an LLM. It may miss unusual wording. Confirmed items require an exact supporting quote, but a person must still verify the meaning with the client. Your active project, replies and edits are stored in this browser on this device so they remain available while you move between workspace screens. They are not sent to an account or cloud database.</p>
             </section>
@@ -913,7 +913,7 @@ export default function Home() {
               </div>
               <p className="mt-4 rounded-xl bg-[#F3F6F8] p-3 text-xs leading-5 text-[#526B87]">Privacy note: your active project and saved analyses are kept in this browser on this device. Clearing browser storage can erase them. They do not sync across devices. Do not use this version to store confidential client information.</p>
             </section>
-            <footer className="mt-8 border-t border-[#E8EDF2] py-6 text-xs text-slate-500">BriefReady · Don&apos;t guess. Ask before you build.</footer>
+            <footer className="mt-8 border-t border-[#E8EDF2] py-6 text-xs text-slate-500">BriefReady · Don&apos;t guess. Ask before you build.</footer>\n            )}
           </div>
         </div>
       </div>
