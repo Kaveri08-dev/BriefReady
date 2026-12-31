@@ -222,6 +222,9 @@ export default function Home() {
     const path = next === "home" ? "/" : "/" + next;
     if (pathname !== path) router.push(path, { scroll: false });
   }
+  useEffect(() => {
+    setWorkspaceState(routeWorkspace);
+  }, [routeWorkspace]);
   const [hydrated, setHydrated] = useState(false);
   const [message, setMessage] = useState("");
   const [findings, setFindings] = useState<Finding[]>([]);
