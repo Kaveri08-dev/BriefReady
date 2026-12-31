@@ -132,6 +132,42 @@ main[data-workspace="changes"] header nav button:nth-child(5) {
   border-color: #ded5ff;
 }
 
+/* Workspace identity and clear page hierarchy */
+.workspace-heading {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 95% 0%, rgba(255,130,111,.12), transparent 13rem),
+    linear-gradient(115deg, #fff 0%, #fbfaff 100%);
+}
+.workspace-heading::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  bottom: -70px;
+  width: 150px;
+  height: 150px;
+  border: 1px solid rgba(118,84,232,.12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgba(118,84,232,.035), 0 0 0 38px rgba(255,130,111,.035);
+  pointer-events: none;
+}
+main aside nav button[aria-current="page"] {
+  background: linear-gradient(105deg, rgba(133,101,245,.32), rgba(255,130,111,.13));
+  border-color: rgba(193,174,255,.2);
+  color: #fff;
+  box-shadow: inset 3px 0 #ff9b88, 0 7px 18px rgba(10,5,20,.12);
+}
+main header nav button[aria-current="page"] {
+  background: var(--violet-soft);
+  border-color: #ded5ff;
+  color: var(--violet-dark);
+}
+main aside nav button:focus-visible, main header nav button:focus-visible {
+  outline: 2px solid #ffe6a7;
+  outline-offset: 3px;
+}
+
 /* Canvas and hierarchy */
 main > div > div { background: transparent; }
 main > div > div > div { max-width: 1240px; }
