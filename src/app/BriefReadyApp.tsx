@@ -609,6 +609,7 @@ export default function Home() {
                 return <button key={item} type="button" aria-current={workspace === item ? "page" : undefined} onClick={() => setWorkspace(item)} className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm transition ${workspace === item ? "border-white/15 bg-white/12 font-bold text-white shadow-inner" : "border-transparent font-medium text-[#D8D0E5] hover:bg-white/10 hover:text-white"}`}><span className="w-5 text-center">{icons[item]}</span>{labels[item]}</button>;
               })}
             </nav>
+            <a href="/features" className="mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.06] px-3 py-3 text-sm font-semibold text-[#E8DFF7] transition hover:bg-white/10 hover:text-white"><span className="w-5 text-center">✧</span>Explore features <span className="ml-auto text-xs">↗</span></a>
           </div>
           <div className="mt-auto rounded-2xl border border-white/10 bg-white/[.06] p-4">
             <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-[#607D9B] text-lg font-black text-[#17243A]">✦</div>
@@ -636,6 +637,7 @@ export default function Home() {
                 const labels = { home: "Home", analysis: "Analysis", clarification: "Clarify", brief: "Brief", changes: "Changes" };
                 return <button key={item} type="button" aria-current={workspace === item ? "page" : undefined} onClick={() => setWorkspace(item)} className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-bold transition ${workspace === item ? "border-[#D8CCFF] bg-[#EEE9FF] text-[#5D3ACB]" : "border-transparent text-[#777184] hover:bg-[#F7F5FC]"}`}>{labels[item]}</button>;
               })}
+              <a href="/features" className="shrink-0 rounded-lg border border-[#E8E2F1] bg-white px-3 py-2 text-xs font-bold text-[#5D3ACB]">Features ↗</a>
             </nav>
           </header>
 
