@@ -1,1122 +1,558 @@
-
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import jsPDF from "jspdf";
 
+type Category = "Confirmed" | "Unclear" | "Missing";
 type Finding = {
-  category: string;
+  id: string;
+  category: Category;
   text: string;
   explanation: string;
   evidence: string;
 };
-
 type Question = {
+  id: string;
   question: string;
   impact: "High" | "Medium";
   reason: string;
+  answer: string;
+};
+type ChangeReport = {
+  added: string[];
+  removed: string[];
+  unchanged: string[];
 };
 
 const sampleMessage =
-  "Hi, I need a modern and professional website for my photography business. Please include an About page, a portfolio showcase, and a contact form. The design should be simple and user-friendly. I need it ASAP. My budget is affordable, so please keep the cost reasonable.";
+  "Hi, I need a modern and professional website for my photography business. Please include an About page, a portfolio showcase, and a contact form. The design should be simple and user-friendly. I need it ASAP. My budget is affordable.";
+
+const vagueTerms: Record<string, string> = {
+  modern: "The client has not described the visual style. Ask for examples, preferred colours, or reference websites.",
+  professional: "Professional can mean different things to different clients. Ask what style and impression they expect.",
+  simple: "Simple could refer to the design, navigation, number of pages, or feature set. Ask which part should be simple.",
+  "user-friendly": "Ask which tasks visitors should be able to complete easily and whether the client has examples.",
+  attractive: "Ask for preferred colours, visual references, and the audience the design should appeal to.",
+  affordable: "A specific budget or budget range is needed to estimate a realistic scope.",
+  cheap: "Ask for a budget range and clarify which features are essential.",
+  asap: "ASAP is not a date. Ask for the exact delivery date and any important milestones.",
+  soon: "Ask for a specific delivery date rather than relying on 'soon'.",
+  fast: "Ask which deliverables are urgent and what date is required.",
+  "high quality": "Ask what quality standards, examples, or acceptance criteria the client expects.",
+  quickly: "Ask for a specific target date and whether the scope can be prioritised.",
+  easy: "Ask which user task should be easy and what the expected user journey is.",
+  best: "Ask which measurable criteria define the best result for this project.",
+};
+
+function splitSentences(value: string): string[] {
+  return value
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function unique(values: string[]): string[] {
+  return Array.from(new Set(values));
+}
+
+function makeId(): string {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+function buildAnalysis(source: string): { findings: Finding[]; questions: Question[]; deliverables: string[] } {
+  const sentences = splitSentences(source);
+  const findings: Finding[] = [];
+  const questions: Question[] = [];
+  const deliverables: string[] = [];
+  const seen = new Set<string>();
+
+  function addFinding(finding: Omit<Finding, "id">) {
+    const key = finding.category + "|" + finding.text.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    findings.push({ ...finding, id: makeId() });
+  }
+
+  function addQuestion(question: string, impact: "High" | "Medium", reason: string) {
+    if (questions.some((item) => item.question.toLowerCase() === question.toLowerCase())) return;
+    questions.push({ id: makeId(), question, impact, reason, answer: "" });
+  }
+
+  // Explicit requests are treated as confirmed only when their exact sentence is retained as evidence.
+  const requestPattern = /\b(i need|we need|i want|we want|would like|please include|please add|please create|please build|must have|should include|include|add|create|build|provide|develop|make a|make an|website|web site|app|application|page|section|form|booking|checkout|payment|portfolio|gallery|login|dashboard|search|filter|contact)\b/i;
+  for (const sentence of sentences) {
+    if (requestPattern.test(sentence) && !/\b(asap|as soon as possible|soon|quickly|affordable|cheap|modern|professional|simple|user-friendly)\b/i.test(sentence)) {
+      addFinding({
+        category: "Confirmed",
+        text: sentence,
+        explanation: "This sentence contains an explicit request. Check that the quote accurately represents the client's intended scope.",
+        evidence: sentence,
+      });
+      deliverables.push("Plan and deliver: " + sentence);
+    }
+  }
+
+  // Highlight vague wording while preserving the exact sentence as evidence.
+  for (const sentence of sentences) {
+    for (const term of Object.keys(vagueTerms)) {
+      if (sentence.toLowerCase().includes(term)) {
+        addFinding({
+          category: "Unclear",
+          text: term,
+          explanation: vagueTerms[term],
+          evidence: sentence,
+        });
+        const high = /asap|soon|quickly|affordable|cheap/.test(term);
+        addQuestion(
+          term === "asap" || term === "soon" || term === "quickly"
+            ? "What exact delivery date and milestones do you expect?"
+            : term === "affordable" || term === "cheap"
+              ? "What is the expected budget or budget range?"
+              : "What exactly do you mean by '" + term + "'? Can you share an example?",
+          high ? "High" : "Medium",
+          high ? "This decision affects the project plan, cost, or delivery schedule." : "Clarifying this wording reduces the risk of building the wrong result."
+        );
+      }
+    }
+  }
+
+  const lower = source.toLowerCase();
+  const missingChecks = [
+    {
+      key: "Deadline",
+      present: /\b(by|before|on)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week|january|february|march|april|may|june|july|august|september|october|november|december|\d{1,2}[/-]\d{1,2}|\d{4}-\d{2}-\d{2})\b|\b(deadline|due date)\b/i.test(source),
+      question: "What is the exact delivery date, and are there milestone dates?",
+      reason: "The timeline affects scope and delivery planning.",
+    },
+    {
+      key: "Budget",
+      present: /\b(budget|cost|price|fee|₹|rs\.?|inr|\$|€|£)\s*[:\-]?\s*(\d|[a-z])/i.test(source) && !/\b(affordable|cheap|not sure|undecided|not decided)\b/i.test(source),
+      question: "What is the expected budget or budget range?",
+      reason: "Budget helps determine a realistic scope and priorities.",
+    },
+    {
+      key: "Target audience",
+      present: /\b(for|targeting|target audience|customers|users|visitors|clients|students|parents|businesses|photographers|patients)\b/i.test(source),
+      question: "Who is the main audience, and what should they be able to do?",
+      reason: "Audience needs influence content, design, and functionality.",
+    },
+    {
+      key: "Content and assets",
+      present: /\b(we will provide|i will provide|client will provide|photos|images|copy|content|text|logo|brand guide|assets)\b/i.test(source),
+      question: "Who will provide the text, images, logo, and other project assets?",
+      reason: "Content ownership affects schedule and deliverables.",
+    },
+    {
+      key: "Platform and devices",
+      present: /\b(mobile|desktop|tablet|ios|android|browser|responsive|web app|website|web site)\b/i.test(source),
+      question: "Which platforms and devices must the result support?",
+      reason: "Platform requirements can change the implementation effort.",
+    },
+  ];
+
+  for (const item of missingChecks) {
+    if (!item.present) {
+      addFinding({
+        category: "Missing",
+        text: item.key,
+        explanation: "The client message does not provide this decision. Do not assume an answer.",
+        evidence: "",
+      });
+      addQuestion(item.question, item.key === "Deadline" || item.key === "Budget" ? "High" : "Medium", item.reason);
+    }
+  }
+
+  // Ordering, payments, booking, and authentication can substantially change scope.
+  if (/\b(order|ordering|checkout|payment|pay online|book|booking|appointment|reservation)\b/i.test(source) &&
+      !/\b(by phone|phone call|cash on delivery|online payment|card payment|payment gateway|order request form|request form)\b/i.test(source)) {
+    addFinding({
+      category: "Unclear",
+      text: "Transaction or booking flow",
+      explanation: "The request mentions an order, payment, or booking, but the exact customer journey is not specified.",
+      evidence: sentences.find((s) => /\b(order|ordering|checkout|payment|pay online|book|booking|appointment|reservation)\b/i.test(s)) || "",
+    });
+    addQuestion("How should the order, payment, or booking process work from start to finish?", "High", "This answer can significantly change functionality, cost, and scope.");
+  }
+
+  const ranked = questions.sort((a, b) => {
+    if (a.impact === b.impact) return 0;
+    return a.impact === "High" ? -1 : 1;
+  });
+
+  return {
+    findings,
+    questions: ranked,
+    deliverables: unique(deliverables),
+  };
+}
+
+function compareMessages(oldText: string, newText: string): ChangeReport {
+  const oldParts = unique(splitSentences(oldText).map((s) => s.toLowerCase()));
+  const newParts = unique(splitSentences(newText).map((s) => s.toLowerCase()));
+  const oldSet = new Set(oldParts);
+  const newSet = new Set(newParts);
+  return {
+    added: splitSentences(newText).filter((s) => !oldSet.has(s.toLowerCase())),
+    removed: splitSentences(oldText).filter((s) => !newSet.has(s.toLowerCase())),
+    unchanged: splitSentences(newText).filter((s) => oldSet.has(s.toLowerCase())),
+  };
+}
 
 export default function Home() {
   const [message, setMessage] = useState("");
   const [findings, setFindings] = useState<Finding[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [confirmedRequirements, setConfirmedRequirements] =
-    useState<string[]>([]);
   const [deliverables, setDeliverables] = useState<string[]>([]);
-  const [completedDeliverables, setCompletedDeliverables] =
-    useState<string[]>([]);
+  const [completed, setCompleted] = useState<string[]>([]);
+  const [summary, setSummary] = useState("");
   const [analyzed, setAnalyzed] = useState(false);
-  const [editableSummary, setEditableSummary] = useState("");
+  const [clientReply, setClientReply] = useState("");
+  const [replyLog, setReplyLog] = useState<string[]>([]);
+  const [updateMessage, setUpdateMessage] = useState("");
+  const [changeReport, setChangeReport] = useState<ChangeReport | null>(null);
+  const [previousMessage, setPreviousMessage] = useState("");
+  const [newDeliverable, setNewDeliverable] = useState("");
+  const [notice, setNotice] = useState("");
 
-  function analyzeMessage() {
-    if (!message.trim()) {
-      alert("Please paste a client message first.");
+  const sourceText = useMemo(
+    () => [message, ...replyLog].filter(Boolean).join("\n\n"),
+    [message, replyLog]
+  );
+
+  function analyze(text = sourceText) {
+    if (!text.trim()) {
+      setNotice("Paste a client message before analysing it.");
       return;
     }
-
-    const results: Finding[] = [];
-    const rankedQuestions: Question[] = [];
-    const requirements: string[] = [];
-    const checklist: string[] = [];
-    const normalizedMessage = message.toLowerCase();
-
-    function addRequirement(requirement: string, task: string) {
-      if (!requirements.includes(requirement)) {
-        requirements.push(requirement);
-        checklist.push(task);
-      }
-    }
-
-    // Website detection
-    if (/\bwebsite\b|\bweb site\b/i.test(message)) {
-      addRequirement("A website is requested.", "Build the website");
-    }
-
-    // Explicit page and section requests
-    const pagePatterns = [
-      {
-        pattern: /\b(?:home\s?page|homepage)\b/i,
-        label: "Homepage",
-      },
-      {
-        pattern:
-          /\babout(?:\s+us)?\s+(?:page|section)\b|\b(?:page|section)\s+(?:for\s+)?about(?:\s+us)?\b/i,
-        label: "About page",
-      },
-      {
-        pattern:
-          /\bcontact(?:\s+us)?\s+(?:page|section)\b|\b(?:page|section)\s+(?:for\s+)?contact(?:\s+us)?\b/i,
-        label: "Contact page",
-      },
-      {
-        pattern:
-          /\bservices\s+(?:page|section)\b|\b(?:page|section)\s+(?:for|about)\s+(?:its\s+)?services\b/i,
-        label: "Services page",
-      },
-      {
-        pattern:
-          /\bportfolio\s+(?:page|section)\b|\b(?:page|section)\s+(?:for|about)\s+(?:its\s+)?portfolio\b/i,
-        label: "Portfolio page",
-      },
-      {
-        pattern:
-          /\bpricing\s+(?:page|section)\b|\b(?:page|section)\s+(?:for|about)\s+(?:its\s+)?pricing\b/i,
-        label: "Pricing page",
-      },
-      {
-        pattern:
-          /\bblog\s+(?:page|section)\b|\b(?:page|section)\s+(?:for|about)\s+(?:its\s+)?blog\b/i,
-        label: "Blog page",
-      },
-      {
-        pattern:
-          /\b(?:faq|frequently asked questions)\s+(?:page|section)\b|\b(?:page|section)\s+(?:for|containing)\s+(?:the\s+)?(?:faq|frequently asked questions)\b/i,
-        label: "FAQ page",
-      },
-    ];
-
-    for (const page of pagePatterns) {
-      if (page.pattern.test(message)) {
-        addRequirement(page.label, `Create the ${page.label}`);
-      }
-    }
-
-    // Portfolio showcase detection
-    const portfolioShowcasePattern =
-      /\b(showcase|display|feature|include|show)\b.{0,40}\b(portfolio|work|photography|projects)\b|\b(portfolio|work)\b.{0,30}\b(gallery|showcase)\b/i;
-
-    const portfolioPageRequested =
-      /\bportfolio\s+(page|section)\b|\b(page|section)\s+(for|about)\s+(its\s+)?portfolio\b/i.test(
-        message
-      );
-
-    if (
-      portfolioShowcasePattern.test(message) &&
-      !portfolioPageRequested
-    ) {
-      addRequirement(
-        "A portfolio showcase is requested.",
-        "Add a portfolio showcase"
-      );
-    }
-
-    // Website contact functionality
-    const websiteContactPattern =
-      /\b(customers|clients|visitors|people)\b.{0,80}\b(contact|reach|get in touch)\b.{0,80}\b(website|online|site)\b|\b(website|site)\b.{0,80}\b(contact|reach|get in touch)\b/i;
-
-    if (websiteContactPattern.test(message)) {
-      addRequirement(
-        "Website contact functionality is requested.",
-        "Add website contact functionality"
-      );
-    }
-
-    // Appointment booking
-    const appointmentPattern =
-      /\b(appointment booking|book appointments|booking appointments|schedule appointments|appointment scheduling|online booking system|booking system for appointments|customers can book appointments|customers should be able to book|allow customers to book)\b/i;
-
-    if (appointmentPattern.test(message)) {
-      addRequirement(
-        "Appointment booking is requested.",
-        "Add appointment booking functionality"
-      );
-    }
-
-    // Contact form
-    const contactFormPattern =
-      /\b(contact form|form to contact|form for contacting|send (?:us |a )?message(?:s)? through (?:the )?form|visitors can send (?:us )?messages|visitors can contact us through a form)\b/i;
-
-    if (contactFormPattern.test(message)) {
-      addRequirement(
-        "A contact form is requested.",
-        "Create the contact form"
-      );
-    }
-
-    // Reviews and testimonials
-    const reviewsPattern =
-      /\b(customer reviews|client reviews|customer testimonials|client testimonials|display reviews|show reviews|display testimonials|show testimonials|reviews section|testimonials section|section for reviews|section for testimonials)\b/i;
-
-    if (reviewsPattern.test(message)) {
-      addRequirement(
-        "Customer reviews or testimonials are requested.",
-        "Add customer reviews or testimonials"
-      );
-    }
-
-    // Social media
-    const socialMediaPattern =
-      /\b(social media links|social media icons|links to (?:our |my |the )?social media|link (?:the website )?to (?:our |my )?social media|instagram link|facebook link|youtube link|linkedin link|social media profiles)\b/i;
-
-    if (socialMediaPattern.test(message)) {
-      addRequirement(
-        "Social media links are requested.",
-        "Add social media links"
-      );
-    }
-
-    // Vague words
-    const vagueWords = [
-      "as soon as possible",
-      "user-friendly",
-      "high quality",
-      "professional",
-      "attractive",
-      "affordable",
-      "modern",
-      "simple",
-      "asap",
-      "soon",
-      "fast",
-    ];
-
-    const clarificationQuestions: Record<string, string> = {
-      modern:
-        "What design style do you consider modern? Can you share an example?",
-      simple: "Which features or sections should be kept simple?",
-      professional:
-        "What does a professional-looking website mean to you?",
-      attractive:
-        "Do you have any design examples, colours, or styles you prefer?",
-      "user-friendly":
-        "What should users be able to do easily on the website?",
-      asap: "What is your exact expected completion date?",
-      "as soon as possible":
-        "What is your exact expected completion date?",
-      soon: "What is your exact expected completion date?",
-      fast: "Which tasks or features need to be completed first?",
-      affordable: "What is your approximate budget range?",
-      "high quality":
-        "What quality standards or examples should the project follow?",
-    };
-
-    for (const word of vagueWords) {
-      if (
-        word === "soon" &&
-        normalizedMessage.includes("as soon as possible")
-      ) {
-        continue;
-      }
-
-      if (normalizedMessage.includes(word)) {
-        const sentence = message
-          .split(/[.!?\n]+/)
-          .find((part) => part.toLowerCase().includes(word));
-
-        results.push({
-          category: "Needs clarification",
-          text: word,
-          explanation: `The client used "${word}". Ask what they mean before treating it as a confirmed requirement.`,
-          evidence: sentence?.trim() || message,
-        });
-
-        const wordsCoveredByHighImpactQuestions = [
-          "asap",
-          "as soon as possible",
-          "soon",
-          "affordable",
-        ];
-
-        if (!wordsCoveredByHighImpactQuestions.includes(word)) {
-          rankedQuestions.push({
-            question:
-              clarificationQuestions[word] ||
-              `What exactly do you mean by "${word}"?`,
-            impact: "Medium",
-            reason: `Clarifying "${word}" helps define the project requirements.`,
-          });
-        }
-      }
-    }
-
-    // Deadline detection
-    const hasDeadline =
-      /\b(deadline|due date)\b/i.test(normalizedMessage) ||
-      /\b(by|before|on)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|january|february|march|april|may|june|july|august|september|october|november|december|\d{1,2}[/-]\d{1,2})\b/i.test(
-        normalizedMessage
-      );
-
-    if (!hasDeadline) {
-      results.push({
-        category: "Missing decision",
-        text: "Deadline",
-        explanation:
-          "The message does not clearly state a specific project completion date.",
-        evidence: "No explicit deadline was found in the original message.",
-      });
-
-      rankedQuestions.push({
-        question: "What is the exact project delivery date?",
-        impact: "High",
-        reason: "A clear deadline helps plan the work.",
-      });
-    }
-
-    // Budget detection
-    const mentionsBudget =
-      /\b(budget|cost|price|payment)\b/i.test(normalizedMessage) ||
-      /[$₹€£]\s*\d/i.test(normalizedMessage);
-
-    const budgetIsUnclear =
-      /\b(undecided|not decided|haven't decided|not sure|don't know|unknown|affordable|cheap|expensive|not finalized)\b/i.test(
-        normalizedMessage
-      );
-
-    const hasBudget = mentionsBudget && !budgetIsUnclear;
-
-    if (!hasBudget) {
-      results.push({
-        category: "Missing decision",
-        text: "Budget",
-        explanation:
-          "The client has not provided a clear and specific budget amount.",
-        evidence:
-          "No confirmed budget amount was found in the original message.",
-      });
-
-      rankedQuestions.push({
-        question: "What is the expected project budget?",
-        impact: "High",
-        reason: "Budget affects project scope and planning.",
-      });
-    }
-
-    // Remove duplicate questions and prioritize high-impact questions
-    const uniqueQuestions = rankedQuestions.filter(
-      (question, index, array) =>
-        array.findIndex(
-          (item) => item.question === question.question
-        ) === index
+    const result = buildAnalysis(text);
+    setFindings(result.findings);
+    setQuestions(result.questions);
+    setDeliverables(result.deliverables);
+    setCompleted([]);
+    setSummary(
+      "PROJECT SUMMARY\n\nClient request:\n" + message +
+      "\n\nConfirmed points: " + result.findings.filter((f) => f.category === "Confirmed").length +
+      "\nUnclear points: " + result.findings.filter((f) => f.category === "Unclear").length +
+      "\nMissing decisions: " + result.findings.filter((f) => f.category === "Missing").length +
+      "\n\nPlease review every finding and confirm decisions with the client."
     );
-
-    uniqueQuestions.sort((a, b) => {
-      if (a.impact === "High" && b.impact === "Medium") return -1;
-      if (a.impact === "Medium" && b.impact === "High") return 1;
-      return 0;
-    });
-
-    setConfirmedRequirements(requirements);
-    setDeliverables(checklist);
-    setCompletedDeliverables([]);
-    setFindings(results);
-    setQuestions(uniqueQuestions);
-
-    const summary = [
-      "This project brief summarizes the client's request.",
-      "",
-      "Confirmed scope:",
-      ...(requirements.length
-        ? requirements.map((item) => `- ${item}`)
-        : ["- No supported requirements were detected."]),
-      "",
-      `Unclear points identified: ${results.length}`,
-      `Questions to clarify: ${uniqueQuestions.length}`,
-    ].join("\n");
-
-    setEditableSummary(summary);
     setAnalyzed(true);
+    setNotice("Analysis updated. Review every item before sharing the brief.");
   }
 
-  function loadSample() {
-    setMessage(sampleMessage);
-    setAnalyzed(false);
+  function recordReply() {
+    if (!clientReply.trim()) {
+      setNotice("Enter the client's reply first.");
+      return;
+    }
+    const next = replyLog.concat("Client reply: " + clientReply.trim());
+    setReplyLog(next);
+    setClientReply("");
+    const result = buildAnalysis([message, ...next].filter(Boolean).join("\n\n"));
+    setFindings(result.findings);
+    setQuestions(result.questions);
+    setDeliverables(result.deliverables);
+    setCompleted([]);
+    setAnalyzed(true);
+    setNotice("Client reply recorded in this browser session and the analysis was refreshed.");
   }
 
-  function clearMessage() {
-    setMessage("");
-    setAnalyzed(false);
+  function compareUpdate() {
+    if (!updateMessage.trim() || !message.trim()) {
+      setNotice("Add the updated full client message and an existing message to compare.");
+      return;
+    }
+    setChangeReport(compareMessages(message, updateMessage));
+    setNotice("Comparison ready. Review changes before accepting the update.");
+  }
+
+  function acceptUpdate() {
+    if (!updateMessage.trim()) return;
+    setPreviousMessage(message);
+    setMessage(updateMessage.trim());
+    setUpdateMessage("");
+    setChangeReport(null);
+    setReplyLog([]);
+    const result = buildAnalysis(updateMessage.trim());
+    setFindings(result.findings);
+    setQuestions(result.questions);
+    setDeliverables(result.deliverables);
+    setCompleted([]);
+    setAnalyzed(true);
+    setSummary("UPDATED PROJECT SUMMARY\n\n" + updateMessage.trim() + "\n\nReview the detected changes and confirm all decisions with the client.");
+    setNotice("Updated client message accepted. The previous version is retained in the change history below.");
+  }
+
+  function updateFinding(id: string, patch: Partial<Finding>) {
+    setFindings((current) => current.map((finding) => {
+      if (finding.id !== id) return finding;
+      const next = { ...finding, ...patch };
+      if (next.category === "Confirmed" && (!next.evidence.trim() || !sourceText.includes(next.evidence.trim()))) {
+        next.category = "Unclear";
+        next.explanation = "This cannot be marked Confirmed until its evidence is an exact quote from the client message or recorded reply.";
+      }
+      return next;
+    }));
+  }
+
+  function addFinding() {
+    setFindings((current) => current.concat({
+      id: makeId(),
+      category: "Unclear",
+      text: "New point to review",
+      explanation: "Edit this item and add an exact client quote if one exists.",
+      evidence: "",
+    }));
+  }
+
+  function addDeliverable() {
+    if (!newDeliverable.trim()) return;
+    setDeliverables((current) => unique(current.concat(newDeliverable.trim())));
+    setNewDeliverable("");
   }
 
   function toggleDeliverable(item: string) {
-    setCompletedDeliverables((previous) =>
-      previous.includes(item)
-        ? previous.filter((task) => task !== item)
-        : [...previous, item]
-    );
+    setCompleted((current) => current.includes(item) ? current.filter((x) => x !== item) : current.concat(item));
   }
 
-  function getBriefContent() {
-    const generatedDate = new Date().toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-    });
+  function recordAnswer(id: string) {
+    const question = questions.find((item) => item.id === id);
+    if (!question || !question.answer.trim()) {
+      setNotice("Enter the client's answer before recording it.");
+      return;
+    }
+    setReplyLog((current) => current.concat("Client answer to '" + question.question + "': " + question.answer.trim()));
+    setNotice("Client answer recorded in this browser session. Re-analyse to refresh evidence and findings.");
+  }
 
+  function exportText(): string {
     return [
-      "BRIEFREADY - PROJECT BRIEF",
-      "================================",
-      `Generated Date: ${generatedDate}`,
+      "BRIEFREADY PROJECT BRIEF",
+      "========================",
       "",
       "PROJECT SUMMARY",
-      "--------------------------------",
-      editableSummary,
+      summary,
       "",
-      "ORIGINAL CLIENT MESSAGE",
-      "--------------------------------",
+      "CURRENT CLIENT MESSAGE",
       message,
       "",
-      "CONFIRMED REQUIREMENTS",
-      "--------------------------------",
-      ...(confirmedRequirements.length
-        ? confirmedRequirements.map((item) => `- ${item}`)
-        : ["No supported requirements were detected."]),
+      "CLIENT REPLIES AND ANSWERS",
+      ...(replyLog.length ? replyLog : ["No replies recorded."]),
       "",
-      "DELIVERABLES CHECKLIST",
-      "--------------------------------",
-      ...(deliverables.length
-        ? deliverables.map((item) =>
-            `${completedDeliverables.includes(item) ? "[Completed]" : "[ ]"} ${item}`
-          )
-        : ["No deliverables were detected."]),
+      "FINDINGS",
+      ...findings.map((f) => "[" + f.category + "] " + f.text + "\n" + f.explanation + "\nEvidence: " + (f.evidence || "No supporting quote provided.") ),
       "",
-      `Checklist progress: ${completedDeliverables.length} / ${deliverables.length} completed`,
+      "QUESTIONS AND ANSWERS",
+      ...questions.map((q) => "[" + q.impact + "] " + q.question + "\nReason: " + q.reason + "\nClient answer: " + (q.answer || "Not answered yet.")),
       "",
-      "ANALYSIS RESULTS",
-      "--------------------------------",
-      ...(findings.length
-        ? findings.map(
-            (finding) =>
-              `${finding.category}: ${finding.text}\nExplanation: ${finding.explanation}\nOriginal wording: "${finding.evidence}"\n`
-          )
-        : ["No matching unclear points or missing decisions were detected."]),
+      "DELIVERABLES",
+      ...deliverables.map((d) => (completed.includes(d) ? "[x] " : "[ ] ") + d),
       "",
-      "QUESTIONS TO ASK THE CLIENT",
-      "--------------------------------",
-      ...(questions.length
-        ? questions.map(
-            (question, index) =>
-              `${index + 1}. ${question.question}\nImpact: ${question.impact}\nReason: ${question.reason}\n`
-          )
-        : ["No additional questions were generated."]),
+      "CHANGE HISTORY",
+      previousMessage ? "Previous version:\n" + previousMessage : "No accepted update yet.",
       "",
-      "Note: This brief was generated using BriefReady's basic rule-based checker. Review it before sharing.",
+      "Note: The current analyser is rule-based. Verify every requirement with the client.",
     ].join("\n");
   }
 
-  function downloadBrief() {
-    const briefContent = getBriefContent();
-
-    const file = new Blob([briefContent], {
-      type: "text/plain;charset=utf-8",
-    });
-
-    const url = URL.createObjectURL(file);
+  function downloadTxt() {
+    const blob = new Blob([exportText()], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-
     link.href = url;
     link.download = "BriefReady-Project-Brief.txt";
-    document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
     URL.revokeObjectURL(url);
   }
 
-  function downloadPDF() {
+  function downloadPdf() {
     const pdf = new jsPDF();
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const margin = 20;
-    const usableWidth = pageWidth - margin * 2;
+    const width = pdf.internal.pageSize.getWidth();
+    const height = pdf.internal.pageSize.getHeight();
+    const margin = 18;
     let y = 20;
-
-    function addPageIfNeeded(height: number) {
-      if (y + height > pageHeight - 20) {
-        pdf.addPage();
-        y = 20;
-      }
-    }
-
-    function addHeading(heading: string) {
-      addPageIfNeeded(16);
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(13);
-      pdf.setTextColor(37, 75, 190);
-      pdf.text(heading, margin, y);
-      y += 9;
-      pdf.setDrawColor(210, 215, 225);
-      pdf.line(margin, y, pageWidth - margin, y);
-      y += 8;
-    }
-
-    function addParagraph(text: string, size = 10) {
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(size);
-      pdf.setTextColor(45, 55, 72);
-
-      const lines = pdf.splitTextToSize(text, usableWidth);
-
-      for (const line of lines) {
-        addPageIfNeeded(6);
+    const addText = (text: string, bold = false) => {
+      pdf.setFont("helvetica", bold ? "bold" : "normal");
+      pdf.setFontSize(bold ? 12 : 9);
+      const lines = pdf.splitTextToSize(text, width - margin * 2);
+      lines.forEach((line: string) => {
+        if (y > height - 18) {
+          pdf.addPage();
+          y = 20;
+        }
         pdf.text(line, margin, y);
-        y += 5;
-      }
-
-      y += 3;
-    }
-
-    pdf.setFillColor(23, 32, 54);
-    pdf.rect(0, 0, pageWidth, 48, "F");
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(23);
-    pdf.setTextColor(145, 177, 255);
-    pdf.text("BriefReady", margin, 21);
-
-    pdf.setFontSize(16);
-    pdf.setTextColor(255, 255, 255);
-    pdf.text("PROJECT BRIEF", margin, 34);
-
-    y = 60;
-
-    const generatedDate = new Date().toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
+        y += bold ? 7 : 5;
+      });
+      y += 2;
+    };
+    addText("BriefReady — Project Brief", true);
+    addText("Original client message");
+    addText(message);
+    addText("Project summary", true);
+    addText(summary);
+    addText("Client replies and answers", true);
+    replyLog.forEach((item) => addText(item));
+    addText("Findings: Confirmed / Unclear / Missing", true);
+    findings.forEach((f) => {
+      addText("[" + f.category + "] " + f.text, true);
+      addText(f.explanation);
+      addText("Evidence: " + (f.evidence || "No supporting quote provided."));
     });
-
-    addParagraph(`Generated Date: ${generatedDate}`);
-
-    addHeading("PROJECT SUMMARY");
-    addParagraph(editableSummary);
-
-    addHeading("ORIGINAL CLIENT MESSAGE");
-    addParagraph(message);
-
-    addHeading("CONFIRMED REQUIREMENTS");
-    if (confirmedRequirements.length) {
-      confirmedRequirements.forEach((item) =>
-        addParagraph(`- ${item}`)
-      );
-    } else {
-      addParagraph("No supported requirements were detected.");
+    addText("Questions and client answers", true);
+    questions.forEach((q) => {
+      addText("[" + q.impact + "] " + q.question, true);
+      addText("Reason: " + q.reason);
+      addText("Answer: " + (q.answer || "Not answered yet."));
+    });
+    addText("Deliverables checklist", true);
+    deliverables.forEach((d) => addText((completed.includes(d) ? "[x] " : "[ ] ") + d));
+    if (previousMessage) {
+      addText("Previous message version", true);
+      addText(previousMessage);
     }
-
-    addHeading("DELIVERABLES CHECKLIST");
-    if (deliverables.length) {
-      deliverables.forEach((item) => {
-        const status = completedDeliverables.includes(item)
-          ? "[Completed]"
-          : "[ ]";
-        addParagraph(`${status} ${item}`);
-      });
-    } else {
-      addParagraph("No deliverables were detected.");
+    const total = pdf.getNumberOfPages();
+    for (let i = 1; i <= total; i++) {
+      pdf.setPage(i);
+      pdf.setFontSize(8);
+      pdf.text("BriefReady | Page " + i + " of " + total, width / 2, height - 8, { align: "center" });
     }
-
-    addParagraph(
-      `Checklist progress: ${completedDeliverables.length} / ${deliverables.length} completed`
-    );
-
-    addHeading("ANALYSIS RESULTS");
-    if (findings.length) {
-      findings.forEach((finding) => {
-        addParagraph(`${finding.category}: ${finding.text}`, 11);
-        addParagraph(`Explanation: ${finding.explanation}`);
-        addParagraph(`Original wording: "${finding.evidence}"`);
-      });
-    } else {
-      addParagraph(
-        "No matching unclear points or missing decisions were detected."
-      );
-    }
-
-    addHeading("QUESTIONS TO ASK THE CLIENT");
-    if (questions.length) {
-      questions.forEach((question, index) => {
-        addParagraph(`${index + 1}. ${question.question}`, 11);
-        addParagraph(`Impact: ${question.impact}`);
-        addParagraph(`Reason: ${question.reason}`);
-      });
-    } else {
-      addParagraph("No additional questions were generated.");
-    }
-
-    addParagraph(
-      "Note: This brief was generated using BriefReady's basic rule-based checker. Review it before sharing.",
-      9
-    );
-
-    const totalPages = pdf.getNumberOfPages();
-
-    for (let page = 1; page <= totalPages; page++) {
-      pdf.setPage(page);
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(9);
-      pdf.setTextColor(120, 130, 145);
-      pdf.text(
-        `BriefReady | Page ${page} of ${totalPages}`,
-        pageWidth / 2,
-        pageHeight - 10,
-        { align: "center" }
-      );
-    }
-
     pdf.save("BriefReady-Project-Brief.pdf");
   }
 
-  const progress =
-    deliverables.length > 0
-      ? (completedDeliverables.length / deliverables.length) * 100
-      : 0;
+  const confirmedCount = findings.filter((f) => f.category === "Confirmed").length;
+  const unclearCount = findings.filter((f) => f.category === "Unclear").length;
+  const missingCount = findings.filter((f) => f.category === "Missing").length;
+  const progress = deliverables.length ? Math.round((completed.length / deliverables.length) * 100) : 0;
 
   return (
     <main className="min-h-screen bg-[#F7F5EF] text-[#172036]">
-      {/* Navigation */}
-      <nav className="border-b border-[#E8E5DC] bg-[#F7F5EF]/95">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
-          <a href="#" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#254BBE] text-lg font-black text-white shadow-lg shadow-blue-900/15">
-              B
-            </div>
-            <div>
-              <p className="text-xl font-extrabold tracking-tight">
-                BriefReady<span className="text-[#3159CF]">.</span>
-              </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#858A96]">
-                Project clarity studio
-              </p>
-            </div>
-          </a>
-
-          <div className="hidden items-center gap-3 sm:flex">
-            <span className="rounded-full border border-[#E2DED4] bg-white px-4 py-2 text-xs font-semibold text-[#657087]">
-              WORKSPACE / 01
-            </span>
-            <span className="h-2 w-2 rounded-full bg-[#77A68C]" />
-            <span className="text-sm font-medium text-[#657087]">
-              Ready to analyze
-            </span>
-          </div>
-        </div>
-      </nav>
-
-      <div className="mx-auto max-w-7xl px-6 pb-20 pt-12 lg:px-10 lg:pt-16">
-        {/* Hero */}
-        <section className="relative mb-14 grid gap-10 lg:grid-cols-[1.5fr_0.8fr] lg:items-end">
+      <header className="border-b border-[#E8E5DC] bg-white/80">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <div>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#D9DFEF] bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#3159CF]">
-              <span className="h-2 w-2 rounded-full bg-[#3159CF]" />
-              From client message to clear project scope
-            </div>
-
-            <h1 className="max-w-3xl text-5xl font-black leading-[1.05] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
-              Clear projects.
-              <br />
-              <span className="text-[#3159CF]">Better beginnings.</span>
-            </h1>
-
-            <p className="mt-7 max-w-2xl text-base leading-8 text-[#697184] sm:text-lg">
-              Turn confusing client requests into structured project briefs.
-              Spot vague language, uncover missing decisions, and ask the
-              right questions before work begins.
-            </p>
+            <p className="text-xl font-black">BriefReady<span className="text-blue-700">.</span></p>
+            <p className="text-xs text-slate-500">Clear project briefs before work begins</p>
           </div>
+          <a className="text-sm font-semibold text-blue-700 underline" href="https://github.com/Kaveri08-dev/BriefReady">Source code</a>
+        </div>
+      </header>
 
-          <div className="relative overflow-hidden rounded-3xl bg-[#172036] p-7 text-white shadow-xl shadow-slate-900/10">
-            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[25px] border-white/5" />
-            <p className="relative text-xs font-bold uppercase tracking-[0.2em] text-[#A9BDFB]">
-              The BriefReady method
-            </p>
-            <div className="relative mt-6 space-y-5">
-              {[
-                ["01", "Read the request", "Start with the client's own words."],
-                ["02", "Find the unknowns", "Separate clarity from ambiguity."],
-                ["03", "Build the brief", "Turn decisions into actionable tasks."],
-              ].map(([number, title, description]) => (
-                <div key={number} className="flex gap-4">
-                  <span className="text-sm font-bold text-[#A9BDFB]">
-                    {number}
-                  </span>
-                  <div>
-                    <p className="font-bold">{title}</p>
-                    <p className="mt-1 text-sm text-slate-400">
-                      {description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+      <div className="mx-auto max-w-6xl px-5 py-10">
+        <section className="mb-8">
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-blue-700">Client request workspace</p>
+          <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Don&apos;t guess what your client means.</h1>
+          <p className="mt-4 max-w-3xl leading-7 text-slate-600">Separate what the client actually said from unclear wording and missing decisions. Keep the evidence visible, record replies, compare updates, and prepare an editable brief.</p>
         </section>
 
-        {/* Input workspace */}
-        <section className="overflow-hidden rounded-[2rem] border border-[#E5E1D8] bg-white shadow-[0_18px_60px_rgba(23,32,54,0.06)]">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEECE6] px-7 py-6 sm:px-9">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#3159CF]">
-                Workspace / 01
-              </p>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight">
-                Client message
-              </h2>
-            </div>
-            <span className="rounded-full bg-[#F1F3F9] px-4 py-2 text-xs font-bold text-[#697184]">
-              STEP 1 — INPUT
-            </span>
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <label htmlFor="client-message" className="block text-lg font-bold">1. Original client message</label>
+          <p className="mb-3 mt-1 text-sm text-slate-500">Paste the complete request. The original wording is kept visible for evidence checking.</p>
+          <textarea id="client-message" value={message} onChange={(e) => { setMessage(e.target.value); setAnalyzed(false); }} rows={7} className="w-full rounded-xl border border-slate-300 p-4 leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" placeholder="Paste the client's full message here..." />
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" onClick={() => { setMessage(sampleMessage); setAnalyzed(false); }} className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-800">Try sample message</button>
+            <button type="button" onClick={() => { setMessage(""); setReplyLog([]); setAnalyzed(false); setNotice(""); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold">Clear</button>
+            <button type="button" onClick={() => analyze()} className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">Analyse request</button>
           </div>
-
-          <div className="p-7 sm:p-9">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <label
-                htmlFor="client-message"
-                className="text-sm font-bold text-[#29334A]"
-              >
-                Paste the original project request
-              </label>
-              <span className="text-xs text-[#9298A4]">
-                {message.length} characters
-              </span>
-            </div>
-
-            <textarea
-              id="client-message"
-              value={message}
-              onChange={(event) => {
-                setMessage(event.target.value);
-                setAnalyzed(false);
-              }}
-              placeholder="Paste your client's message here. Include their requested features, preferences, deadlines, budget, and any other project details..."
-              className="min-h-56 w-full resize-y rounded-2xl border border-[#E4E5E8] bg-[#FBFBFA] p-5 text-[15px] leading-7 text-[#29334A] outline-none transition placeholder:text-[#A5A9B2] focus:border-[#3159CF] focus:bg-white focus:ring-4 focus:ring-[#3159CF]/10"
-            />
-
-            <div className="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={loadSample}
-                  className="rounded-xl border border-[#DCE2F1] bg-[#F3F5FC] px-5 py-3 text-sm font-bold text-[#3159CF] transition hover:border-[#3159CF] hover:bg-[#EAF0FF]"
-                >
-                  ✳ Try sample message
-                </button>
-                <button
-                  onClick={clearMessage}
-                  className="rounded-xl px-4 py-3 text-sm font-semibold text-[#818795] transition hover:bg-[#F5F4F0] hover:text-[#29334A]"
-                >
-                  Clear text
-                </button>
-              </div>
-
-              <button
-                onClick={analyzeMessage}
-                className="rounded-xl bg-[#254BBE] px-8 py-4 text-sm font-extrabold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-[#1E3FAD] hover:shadow-xl"
-              >
-                Analyze project message <span className="ml-2">→</span>
-              </button>
-            </div>
-
-            <p className="mt-5 text-xs leading-6 text-[#969BA5]">
-              Your message is analyzed by a basic rule-based checker in this
-              version. Review all detected items before treating them as
-              confirmed project decisions.
-            </p>
-          </div>
+          <p className="mt-4 text-xs leading-5 text-slate-500">This version uses transparent rule-based analysis, not an AI model. It may miss unusual wording. A quote is evidence of what was said, not proof that the meaning is fully understood.</p>
         </section>
 
-        {/* Results */}
+        {notice && <p role="status" aria-live="polite" className="mt-4 rounded-xl bg-blue-50 p-3 text-sm text-blue-900">{notice}</p>}
+
         {analyzed && (
-          <section className="mt-14 space-y-10">
-            {/* Results heading */}
-            <div className="flex flex-wrap items-end justify-between gap-5">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#3159CF]">
-                  Workspace / 02
-                </p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
-                  Your project overview<span className="text-[#3159CF]">.</span>
-                </h2>
-                <p className="mt-3 text-sm text-[#737B8B]">
-                  Review the findings and refine your project brief.
-                </p>
-              </div>
-              <span className="rounded-full border border-[#E4E1D9] bg-white px-4 py-2 text-xs font-bold text-[#697184]">
-                ANALYSIS COMPLETE
-              </span>
-            </div>
-
-            {/* Metric cards */}
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-[#E5E1D8] bg-white p-6">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#858B98]">
-                    Confirmed scope
-                  </p>
-                  <span className="text-lg text-[#659879]">✓</span>
-                </div>
-                <p className="mt-5 text-4xl font-black text-[#426F56]">
-                  {confirmedRequirements.length}
-                </p>
-                <p className="mt-2 text-sm text-[#858B98]">
-                  Detected requirements
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-[#E5E1D8] bg-white p-6">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#858B98]">
-                    Needs attention
-                  </p>
-                  <span className="text-lg text-[#C18B35]">!</span>
-                </div>
-                <p className="mt-5 text-4xl font-black text-[#B27A27]">
-                  {findings.length}
-                </p>
-                <p className="mt-2 text-sm text-[#858B98]">
-                  Unclear points detected
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-[#E5E1D8] bg-white p-6">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#858B98]">
-                    Questions
-                  </p>
-                  <span className="text-lg text-[#3159CF]">?</span>
-                </div>
-                <p className="mt-5 text-4xl font-black text-[#3159CF]">
-                  {questions.length}
-                </p>
-                <p className="mt-2 text-sm text-[#858B98]">
-                  Suggested client questions
-                </p>
-              </div>
-            </div>
-
-            {/* Summary editor */}
-            <section className="overflow-hidden rounded-3xl border border-[#DDE3F2] bg-white shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9ECF4] bg-[#F1F4FC] px-7 py-5">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#3159CF]">
-                    Your working document
-                  </p>
-                  <h3 className="mt-1 text-xl font-extrabold">
-                    Editable project summary
-                  </h3>
-                </div>
-                <span className="rounded-full bg-white px-3 py-2 text-xs font-bold text-[#3159CF]">
-                  EDITABLE
-                </span>
-              </div>
-
-              <div className="p-7">
-                <p className="mb-4 text-sm leading-6 text-[#788092]">
-                  This summary is generated from detected requirements and
-                  analysis counts. You can edit it before exporting your brief.
-                </p>
-                <textarea
-                  value={editableSummary}
-                  onChange={(event) =>
-                    setEditableSummary(event.target.value)
-                  }
-                  className="min-h-48 w-full rounded-xl border border-[#E3E5EA] bg-[#FBFBFA] p-5 text-sm leading-7 text-[#29334A] outline-none focus:border-[#3159CF] focus:ring-4 focus:ring-[#3159CF]/10"
-                  placeholder="Your project summary will appear here..."
-                />
-
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  <button
-                    onClick={downloadBrief}
-                    className="rounded-xl border border-[#DCE2F1] bg-[#F3F5FC] px-6 py-4 text-sm font-bold text-[#3159CF] transition hover:bg-[#E8EDFC]"
-                  >
-                    ↓ Download project brief (.txt)
-                  </button>
-                  <button
-                    onClick={downloadPDF}
-                    className="rounded-xl bg-[#254BBE] px-6 py-4 text-sm font-bold text-white shadow-md shadow-blue-900/10 transition hover:bg-[#1E3FAD]"
-                  >
-                    ↓ Export professional PDF
-                  </button>
-                </div>
-                <p className="mt-3 text-center text-xs text-[#9298A4]">
-                  Both downloads include your edited summary and analysis.
-                </p>
-              </div>
+          <div className="mt-8 space-y-8">
+            <section className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-green-200 bg-green-50 p-5"><p className="text-sm font-semibold text-green-900">Confirmed</p><p className="mt-2 text-3xl font-black text-green-800">{confirmedCount}</p></div>
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5"><p className="text-sm font-semibold text-amber-900">Unclear</p><p className="mt-2 text-3xl font-black text-amber-800">{unclearCount}</p></div>
+              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5"><p className="text-sm font-semibold text-rose-900">Missing</p><p className="mt-2 text-3xl font-black text-rose-800">{missingCount}</p></div>
             </section>
 
-            {/* Confirmed requirements */}
-            <section>
-              <div className="mb-5 flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#659879]">
-                    01 / Confirmed scope
-                  </p>
-                  <h3 className="mt-2 text-2xl font-extrabold tracking-tight">
-                    What the client requested
-                  </h3>
-                </div>
-                <span className="text-sm font-bold text-[#659879]">
-                  {confirmedRequirements.length} items
-                </span>
-              </div>
-
-              {confirmedRequirements.length === 0 ? (
-                <div className="rounded-2xl border border-[#E5E1D8] bg-white p-6 text-sm leading-7 text-[#788092]">
-                  No supported requirements were detected by this basic
-                  checker. This does not mean the client has no requirements.
-                </div>
-              ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {confirmedRequirements.map((requirement, index) => (
-                    <article
-                      key={`${requirement}-${index}`}
-                      className="flex items-start gap-4 rounded-2xl border border-[#DCE9DF] bg-[#F0F6F0] p-5"
-                    >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DCEBDD] text-sm font-black text-[#426F56]">
-                        ✓
-                      </span>
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#659879]">
-                          CONFIRMED REQUIREMENT
-                        </p>
-                        <p className="mt-2 font-semibold leading-6 text-[#345642]">
-                          {requirement}
-                        </p>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {/* Deliverables */}
-            <section className="overflow-hidden rounded-3xl border border-[#E5E1D8] bg-white">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEECE6] px-7 py-6">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#3159CF]">
-                    02 / Execution
-                  </p>
-                  <h3 className="mt-2 text-2xl font-extrabold">
-                    Deliverables checklist
-                  </h3>
-                </div>
-                <div className="rounded-xl bg-[#F1F4FC] px-4 py-3 text-sm font-bold text-[#3159CF]">
-                  {completedDeliverables.length} / {deliverables.length} done
-                </div>
-              </div>
-
-              <div className="p-7">
-                {deliverables.length === 0 ? (
-                  <p className="text-sm leading-7 text-[#788092]">
-                    No deliverables could be generated from the detected
-                    requirements.
-                  </p>
-                ) : (
-                  <>
-                    <div className="mb-3 flex items-center justify-between text-xs font-bold text-[#7B8393]">
-                      <span>PROJECT PROGRESS</span>
-                      <span>{Math.round(progress)}%</span>
-                    </div>
-                    <div className="mb-6 h-2.5 overflow-hidden rounded-full bg-[#ECEEF3]">
-                      <div
-                        className="h-full rounded-full bg-[#3159CF] transition-all duration-500"
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
-
-                    <div className="divide-y divide-[#EEECE6]">
-                      {deliverables.map((item, index) => (
-                        <label
-                          key={`${item}-${index}`}
-                          className="flex cursor-pointer items-center gap-4 py-5 first:pt-0 last:pb-0"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={completedDeliverables.includes(item)}
-                            onChange={() => toggleDeliverable(item)}
-                            className="h-5 w-5 shrink-0 accent-[#3159CF]"
-                          />
-                          <span
-                            className={`text-sm font-medium ${
-                              completedDeliverables.includes(item)
-                                ? "text-[#9AA0AA] line-through"
-                                : "text-[#354056]"
-                            }`}
-                          >
-                            {item}
-                          </span>
-                          <span className="ml-auto text-xs font-semibold text-[#9AA0AA]">
-                            {completedDeliverables.includes(item)
-                              ? "Completed"
-                              : "Pending"}
-                          </span>
+            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-blue-700">Review and edit</p><h2 className="mt-1 text-2xl font-black">Evidence-checked findings</h2></div><button type="button" onClick={addFinding} className="rounded-lg border border-blue-200 px-4 py-2 text-sm font-bold text-blue-800">+ Add finding</button></div>
+              <p className="mt-2 text-sm text-slate-500">Change a finding's category, wording, explanation, or evidence. A finding cannot remain Confirmed unless its evidence is an exact quote in the original message or recorded replies.</p>
+              <div className="mt-5 space-y-4">
+                {findings.map((f) => {
+                  const evidenceValid = Boolean(f.evidence.trim() && sourceText.includes(f.evidence.trim()));
+                  return (
+                    <article key={f.id} className="rounded-2xl border border-slate-200 p-4">
+                      <div className="grid gap-3 sm:grid-cols-[150px_1fr]">
+                        <label className="text-sm font-semibold">Category
+                          <select aria-label="Finding category" value={f.category} onChange={(e) => updateFinding(f.id, { category: e.target.value as Category })} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2">
+                            <option>Confirmed</option><option>Unclear</option><option>Missing</option>
+                          </select>
                         </label>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-            </section>
-
-            {/* Analysis findings */}
-            <section>
-              <div className="mb-5">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#B27A27]">
-                  03 / Ambiguity spotlight
-                </p>
-                <h3 className="mt-2 text-2xl font-extrabold tracking-tight">
-                  What needs clarification
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-[#788092]">
-                  These words and missing decisions should be checked with the
-                  client before finalizing the project scope.
-                </p>
-              </div>
-
-              {findings.length === 0 ? (
-                <div className="rounded-2xl border border-[#E5E1D8] bg-white p-6 text-sm leading-7 text-[#788092]">
-                  No matching vague words or missing deadline/budget details
-                  were detected by this basic checker. This does not mean
-                  every requirement is clear.
-                </div>
-              ) : (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {findings.map((finding, index) => (
-                    <article
-                      key={`${finding.category}-${finding.text}-${index}`}
-                      className="rounded-2xl border border-[#EDDFBF] bg-[#FFFAEF] p-6"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="rounded-full bg-[#F6EACD] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#98691F]">
-                          {finding.category}
-                        </span>
-                        <span className="text-xs font-bold text-[#B27A27]">
-                          !
-                        </span>
+                        <label className="text-sm font-semibold">Finding
+                          <input value={f.text} onChange={(e) => updateFinding(f.id, { text: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 p-2" />
+                        </label>
                       </div>
-
-                      <h4 className="mt-5 text-xl font-extrabold capitalize text-[#493B27]">
-                        {finding.text}
-                      </h4>
-                      <p className="mt-3 text-sm leading-7 text-[#786B55]">
-                        {finding.explanation}
-                      </p>
-
-                      <div className="mt-5 rounded-xl border border-[#F0E4CB] bg-white/80 p-4">
-                        <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A77A32]">
-                          Original client wording
-                        </p>
-                        <p className="mt-2 text-sm italic leading-6 text-[#62543F]">
-                          "{finding.evidence}"
-                        </p>
+                      <label className="mt-3 block text-sm font-semibold">Explanation
+                        <textarea value={f.explanation} onChange={(e) => updateFinding(f.id, { explanation: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-2 font-normal" />
+                      </label>
+                      <label className="mt-3 block text-sm font-semibold">Evidence quote (must match the client text exactly to confirm)
+                        <textarea value={f.evidence} onChange={(e) => updateFinding(f.id, { evidence: e.target.value, category: f.category === "Confirmed" && !sourceText.includes(e.target.value.trim()) ? "Unclear" : f.category })} rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-2 font-normal" placeholder="Paste the exact client wording, or leave blank if missing." />
+                      </label>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <p className={"text-xs " + (f.category === "Confirmed" && !evidenceValid ? "text-red-700" : "text-slate-500")}>{f.category === "Confirmed" ? (evidenceValid ? "Exact quote found in client text." : "Not confirmed: add an exact supporting quote.") : f.category === "Missing" ? "No supporting statement was found; ask the client." : "Review this point with the client."}</p>
+                        <button type="button" onClick={() => setFindings((current) => current.filter((item) => item.id !== f.id))} className="text-xs font-semibold text-red-700 underline">Remove finding</button>
                       </div>
                     </article>
-                  ))}
-                </div>
-              )}
+                  );
+                })}
+                {findings.length === 0 && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">No findings were generated. You can add one manually.</p>}
+              </div>
             </section>
 
-            {/* Questions */}
-            <section>
-              <div className="mb-5">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#3159CF]">
-                  04 / Client conversation
-                </p>
-                <h3 className="mt-2 text-2xl font-extrabold tracking-tight">
-                  Questions to ask
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-[#788092]">
-                  Prioritized questions to help resolve the biggest project
-                  uncertainties first.
-                </p>
-              </div>
-
-              {questions.length === 0 ? (
-                <div className="rounded-2xl border border-[#E5E1D8] bg-white p-6 text-sm leading-7 text-[#788092]">
-                  No additional questions were generated by this basic checker.
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {questions.map((question, index) => (
-                    <article
-                      key={`${question.question}-${index}`}
-                      className="flex flex-col gap-4 rounded-2xl border border-[#E5E1D8] bg-white p-6 sm:flex-row"
-                    >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0F2F9] font-black text-[#3159CF]">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <div className="flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider ${
-                              question.impact === "High"
-                                ? "bg-[#FBEBD7] text-[#A45D1C]"
-                                : "bg-[#EAF0FF] text-[#3159CF]"
-                            }`}
-                          >
-                            {question.impact} impact
-                          </span>
-                        </div>
-                        <h4 className="mt-3 text-base font-bold leading-7 text-[#29334A]">
-                          {question.question}
-                        </h4>
-                        <p className="mt-2 text-sm leading-6 text-[#788092]">
-                          {question.reason}
-                        </p>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
+            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Client conversation</p><h2 className="mt-1 text-2xl font-black">Record client answers</h2>
+              <p className="mt-2 text-sm text-slate-500">Enter a reply from the client. It is kept in this active browser session and included when the findings are refreshed.</p>
+              <textarea value={clientReply} onChange={(e) => setClientReply(e.target.value)} rows={3} className="mt-4 w-full rounded-xl border border-slate-300 p-3" placeholder="Paste or type the client's answer..." />
+              <button type="button" onClick={recordReply} className="mt-3 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">Record client reply and re-analyse</button>
+              {replyLog.length > 0 && <div className="mt-4 rounded-xl bg-slate-50 p-4"><h3 className="font-bold">Recorded conversation</h3>{replyLog.map((reply, i) => <p key={i} className="mt-2 text-sm leading-6 text-slate-700">{reply}</p>)}</div>}
             </section>
 
-            {/* Review note */}
-            <div className="rounded-2xl border border-[#E3E1D9] bg-[#F0EEE7] p-6">
-              <div className="flex gap-4">
-                <span className="text-xl">ⓘ</span>
-                <div>
-                  <p className="font-bold text-[#3E4657]">
-                    A note about your analysis
-                  </p>
-                  <p className="mt-2 text-sm leading-7 text-[#737B8B]">
-                    BriefReady currently uses a basic rule-based checker.
-                    It identifies selected phrases and patterns, not every
-                    possible project requirement. A detected item is a
-                    suggestion to review, not proof of the client's full
-                    intention. Always verify the brief with the client.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
+            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Decision Change Detector</p><h2 className="mt-1 text-2xl font-black">Compare a later client message</h2>
+              <p className="mt-2 text-sm text-slate-500">Paste the complete updated message. BriefReady compares its sentences with the current version and shows what was added, removed, or unchanged before you accept it.</p>
+              <textarea value={updateMessage} onChange={(e) => { setUpdateMessage(e.target.value); setChangeReport(null); }} rows={5} className="mt-4 w-full rounded-xl border border-slate-300 p-3" placeholder="Paste the updated full client message here..." />
+              <div className="mt-3 flex flex-wrap gap-3"><button type="button" onClick={compareUpdate} className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-800">Compare changes</button>{changeReport && <button type="button" onClick={acceptUpdate} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">Accept update and refresh brief</button>}</div>
+              {changeReport && <div className="mt-5 grid gap-3 md:grid-cols-3">
+                <div className="rounded-xl bg-green-50 p-4"><h3 className="font-bold text-green-900">Added ({changeReport.added.length})</h3>{changeReport.added.map((s, i) => <p key={i} className="mt-2 text-sm text-green-900">+ {s}</p>)}{!changeReport.added.length && <p className="mt-2 text-sm text-slate-500">None</p>}</div>
+                <div className="rounded-xl bg-rose-50 p-4"><h3 className="font-bold text-rose-900">Removed ({changeReport.removed.length})</h3>{changeReport.removed.map((s, i) => <p key={i} className="mt-2 text-sm text-rose-900">− {s}</p>)}{!changeReport.removed.length && <p className="mt-2 text-sm text-slate-500">None</p>}</div>
+                <div className="rounded-xl bg-blue-50 p-4"><h3 className="font-bold text-blue-900">Unchanged ({changeReport.unchanged.length})</h3>{changeReport.unchanged.map((s, i) => <p key={i} className="mt-2 text-sm text-blue-900">= {s}</p>)}{!changeReport.unchanged.length && <p className="mt-2 text-sm text-slate-500">None</p>}</div>
+              </div>}
+              {previousMessage && <details className="mt-4 rounded-xl bg-slate-50 p-4"><summary className="cursor-pointer font-semibold">View previous accepted message</summary><p className="mt-3 whitespace-pre-wrap text-sm text-slate-600">{previousMessage}</p></details>}
+            </section>
 
-        {/* Footer */}
-        <footer className="mt-20 border-t border-[#E5E1D8] pt-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-lg font-black tracking-tight">
-                BriefReady<span className="text-[#3159CF]">.</span>
-              </p>
-              <p className="mt-1 text-xs text-[#9298A4]">
-                Clearer projects start with clearer questions.
-              </p>
-            </div>
-            <p className="text-xs text-[#9298A4]">
-              Project clarity studio · Built for better collaboration
-            </p>
+            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Impact-based ranking</p><h2 className="mt-1 text-2xl font-black">Questions to ask the client</h2>
+              <p className="mt-2 text-sm text-slate-500">High-impact questions appear first. Add the client's answer to keep a record.</p>
+              <div className="mt-5 space-y-4">
+                {questions.map((q) => <article key={q.id} className="rounded-xl border border-slate-200 p-4">
+                  <span className={"rounded-full px-3 py-1 text-xs font-bold " + (q.impact === "High" ? "bg-amber-100 text-amber-900" : "bg-blue-100 text-blue-900")}>{q.impact} impact</span>
+                  <h3 className="mt-3 font-bold">{q.question}</h3><p className="mt-1 text-sm text-slate-500">{q.reason}</p>
+                  <label className="mt-3 block text-sm font-semibold">Client's answer
+                    <textarea value={q.answer} onChange={(e) => setQuestions((current) => current.map((item) => item.id === q.id ? { ...item, answer: e.target.value } : item))} rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-2 font-normal" placeholder="Enter the answer here..." />
+                  </label>
+                  <button type="button" onClick={() => recordAnswer(q.id)} className="mt-2 text-sm font-bold text-blue-800 underline">Record answer</button>
+                </article>)}
+              </div>
+            </section>
+
+            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Editable project brief</p><h2 className="mt-1 text-2xl font-black">Project summary</h2>
+              <textarea aria-label="Editable project summary" value={summary} onChange={(e) => setSummary(e.target.value)} rows={7} className="mt-4 w-full rounded-xl border border-slate-300 p-4 leading-6" />
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h3 className="text-xl font-black">Deliverables checklist</h3><span className="rounded-full bg-blue-50 px-3 py-2 text-sm font-bold text-blue-800">{completed.length}/{deliverables.length} complete · {progress}%</span></div>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-blue-700 transition-all" style={{ width: progress + "%" }} /></div>
+              <div className="mt-4 space-y-2">{deliverables.map((item) => <label key={item} className="flex items-center gap-3 rounded-lg border border-slate-100 p-3"><input type="checkbox" checked={completed.includes(item)} onChange={() => toggleDeliverable(item)} className="h-4 w-4" /><span className={completed.includes(item) ? "text-slate-400 line-through" : "text-slate-800"}>{item}</span></label>)}</div>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row"><input value={newDeliverable} onChange={(e) => setNewDeliverable(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 p-3" placeholder="Add a deliverable..." /><button type="button" onClick={addDeliverable} className="rounded-lg border border-blue-200 px-4 py-3 text-sm font-bold text-blue-800">Add deliverable</button></div>
+              <div className="mt-6 flex flex-wrap gap-3"><button type="button" onClick={downloadTxt} className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-800">Download TXT</button><button type="button" onClick={downloadPdf} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">Export PDF</button></div>
+            </section>
+
+            <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
+              <h2 className="font-bold">Important accuracy and privacy note</h2>
+              <p className="mt-2">This release uses rule-based pattern matching, not an LLM. It cannot understand every possible message or guarantee that no requirement is missed. Confirmed items require an exact supporting quote, but a human must still verify meaning with the client. Replies and edits are held in the active page session and are not saved to an account or database.</p>
+            </section>
           </div>
-        </footer>
+        )}
+        <footer className="mt-12 border-t border-slate-200 pt-6 text-sm text-slate-500">BriefReady · Don&apos;t guess. Ask before you build.</footer>
       </div>
     </main>
   );
