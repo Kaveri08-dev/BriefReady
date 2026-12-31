@@ -676,6 +676,31 @@ export default function Home() {
               <h2 className="font-bold">Accuracy and privacy</h2>
               <p className="mt-2">This version uses rule-based pattern matching, not an LLM. It may miss unusual wording. Confirmed items require an exact supporting quote, but a person must still verify the meaning with the client. Replies and edits are held in the active page session and are not saved to an account or database.</p>
             </section>
+            <section aria-labelledby="product-status" className="mt-8 rounded-2xl border border-[#D5DEE7] bg-white p-5 sm:p-6">
+              <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#607D9B]">Product transparency</p>
+              <h2 id="product-status" className="mt-2 text-lg font-bold text-[#17243A]">What this version does — and what it does not do</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <h3 className="text-sm font-bold text-[#426D66]">Available now</h3>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-slate-600">
+                    <li>Rule-based phrase checks for selected wording patterns.</li>
+                    <li>Editable findings, clarification questions, replies and deliverables.</li>
+                    <li>TXT and PDF brief export.</li>
+                    <li>Saved analyses stored locally in this browser.</li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-[#9A625A]">Not included yet</h3>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-slate-600">
+                    <li>No AI/LLM understanding: unusual wording may be missed.</li>
+                    <li>No user accounts, cloud database, or cross-device sync.</li>
+                    <li>The five workspaces are sections of one page, not separate routes.</li>
+                    <li>No client invitations, live collaboration, or external integrations.</li>
+                  </ul>
+                </div>
+              </div>
+              <p className="mt-4 rounded-xl bg-[#F3F6F8] p-3 text-xs leading-5 text-[#526B87]">Privacy note: saved analyses are kept in this browser on this device. Clearing browser storage can erase them. Do not use this version to store confidential client information.</p>
+            </section>
             <footer className="mt-8 border-t border-[#E8EDF2] py-6 text-xs text-slate-500">BriefReady · Don&apos;t guess. Ask before you build.</footer>
           </div>
         </div>
