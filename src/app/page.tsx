@@ -212,6 +212,7 @@ function compareMessages(oldText: string, newText: string): ChangeReport {
 }
 
 export default function Home() {
+  const [workspace, setWorkspace] = useState<"home" | "analysis" | "clarification" | "brief" | "changes">("home");
   const [message, setMessage] = useState("");
   const [findings, setFindings] = useState<Finding[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -489,19 +490,19 @@ export default function Home() {
   const progress = deliverables.length ? Math.round((completed.length / deliverables.length) * 100) : 0;
 
   return (
-    <main className="min-h-screen bg-[#FAFBFC] text-[#17243A]">
+    <main data-workspace={workspace} className="min-h-screen bg-[#FFF9F7] text-[#302A35]">
       <div className="mx-auto flex min-h-screen max-w-[1600px]">
         <aside className="hidden w-[224px] shrink-0 border-r border-[#E8EDF2] bg-[#17243A] px-5 py-7 text-white lg:flex lg:flex-col">
-          <a href="#overview" className="text-2xl font-black tracking-tight">BriefReady<span className="text-[#DCEBE7]">.</span></a>
+          <button type="button" onClick={() => setWorkspace("home")} className="text-left text-2xl font-black tracking-tight">BriefReady<span className="text-[#F2C9C5]">.</span></button>
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-[.18em] text-[#607D9B]">BRIEFREADY STUDIO</p>
           <div className="mt-10">
             <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#607D9B]">Workspace</p>
             <nav className="space-y-1 text-sm">
-              <a href="#overview" className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-3 font-semibold text-white"><span className="text-[#DCE4ED]">⌂</span> Home / Project Library</a>
-              <a href="#client-request" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#E8EDF2] transition hover:bg-white/10 hover:text-white"><span>✦</span> Analysis Studio</a>
-              <a href="#spotlight" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#E8EDF2] transition hover:bg-white/10 hover:text-white"><span>✳</span> Clarification Desk</a>
-              <a href="#brief" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#E8EDF2] transition hover:bg-white/10 hover:text-white"><span>▤</span> Project Brief</a>
-              <a href="#changes" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#E8EDF2] transition hover:bg-white/10 hover:text-white"><span>⟳</span> Change History</a>
+              <button type="button" onClick={() => setWorkspace("home")} className="flex w-full items-center gap-3 rounded-xl bg-white/10 px-3 py-3 text-left font-semibold text-white"><span>⌂</span> Home / Project Library</button>
+              <button type="button" onClick={() => setWorkspace("analysis")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[#F8EDEC] transition hover:bg-white/10 hover:text-white"><span>✦</span> Analysis Studio</button>
+              <button type="button" onClick={() => setWorkspace("clarification")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[#F8EDEC] transition hover:bg-white/10 hover:text-white"><span>✳</span> Clarification Desk</button>
+              <button type="button" onClick={() => setWorkspace("brief")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[#F8EDEC] transition hover:bg-white/10 hover:text-white"><span>▤</span> Project Brief</button>
+              <button type="button" onClick={() => setWorkspace("changes")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[#F8EDEC] transition hover:bg-white/10 hover:text-white"><span>⟳</span> Change History</button>
             </nav>
           </div>
           <div className="mt-auto rounded-2xl border border-white/10 bg-white/[.06] p-4">
@@ -523,14 +524,14 @@ export default function Home() {
                 <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#607D9B]">Your workspace</p>
                 <p className="text-sm font-bold text-[#17243A]">Your project library</p>
               </div>
-              <a href="#client-request" className="rounded-xl bg-[#607D9B] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#4D6682] sm:text-sm">+ New analysis</a>
+              <button type="button" onClick={() => setWorkspace("analysis")} className="rounded-xl bg-[#A96F78] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#915B65] sm:text-sm">+ New analysis</button>
             </div>
             <nav className="flex gap-2 overflow-x-auto border-t border-[#F3F6F8] px-4 py-2 lg:hidden">
-              <a href="#overview" className="shrink-0 rounded-lg bg-[#F1F4F7] px-3 py-2 text-xs font-bold text-[#526B87]">Home</a>
-              <a href="#client-request" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Analysis Studio</a>
-              <a href="#spotlight" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Clarification Desk</a>
-              <a href="#brief" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Project Brief</a>
-              <a href="#changes" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Change History</a>
+              <button onClick={() => setWorkspace("home")} className="shrink-0 rounded-lg bg-[#F8E9E7] px-3 py-2 text-xs font-bold text-[#87545D]">Home</button>
+              <button onClick={() => setWorkspace("analysis")} className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Analysis Studio</button>
+              <button onClick={() => setWorkspace("clarification")} className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Clarification Desk</button>
+              <button onClick={() => setWorkspace("brief")} className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Project Brief</button>
+              <button onClick={() => setWorkspace("changes")} className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Change History</button>
             </nav>
           </header>
 
@@ -694,7 +695,7 @@ export default function Home() {
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-slate-600">
                     <li>No AI/LLM understanding: unusual wording may be missed.</li>
                     <li>No user accounts, cloud database, or cross-device sync.</li>
-                    <li>The five workspaces are sections of one page, not separate routes.</li>
+                    <li>The five workspaces are focused views in one connected app; they are not separate URL routes yet.</li>
                     <li>No client invitations, live collaboration, or external integrations.</li>
                   </ul>
                 </div>
