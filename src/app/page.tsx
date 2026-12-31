@@ -473,19 +473,34 @@ export default function Home() {
           </header>
 
           <div className="mx-auto max-w-6xl px-4 py-7 sm:px-7 sm:py-9">
-            <section id="overview" className="relative overflow-hidden rounded-[2rem] bg-[#101C3A] p-6 text-white shadow-xl shadow-[#10213A]/10 sm:p-9">
-              <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-[#65E6DF]/20" />
-              <div className="pointer-events-none absolute -right-4 -top-12 h-48 w-48 rounded-full border border-[#65E6DF]/20" />
-              <div className="relative max-w-3xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#65E6DF]/25 bg-[#19C6C2]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-[#8BF0E9]"><span className="h-1.5 w-1.5 rounded-full bg-[#19C6C2]" /> Creative project command centre</div>
-                <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight sm:text-5xl">Turn vague requests into <span className="text-[#65E6DF]">clear projects.</span></h1>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-[#D2DCEB] sm:text-base">A calmer way to understand client requests, surface missing decisions, and shape a brief your team can actually work from.</p>
-                <a href="#client-request" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#19C6C2] px-5 py-3 text-sm font-extrabold text-[#10213A] transition hover:bg-[#65E6DF]">Start with a client request <span>→</span></a>
+            <section id="overview" className="relative overflow-hidden rounded-[1.75rem] bg-[#101C3A] p-6 text-white shadow-lg shadow-[#10213A]/10 sm:p-9">
+              <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full border border-[#65E6DF]/15" />
+              <div className="pointer-events-none absolute -right-5 -top-10 h-52 w-52 rounded-full border border-[#65E6DF]/15" />
+              <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,.65fr)] lg:items-center">
+                <div>
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#65E6DF]/25 bg-[#19C6C2]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-[#8BF0E9]"><span className="h-1.5 w-1.5 rounded-full bg-[#19C6C2]" /> Creative project command centre</div>
+                  <h1 className="mt-5 max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-5xl">Turn vague requests into <span className="text-[#65E6DF]">clear projects.</span></h1>
+                  <p className="mt-4 max-w-xl text-sm leading-7 text-[#D2DCEB] sm:text-base">Understand client requests, surface missing decisions, and shape a brief your team can actually work from.</p>
+                  <a href="#client-request" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#19C6C2] px-5 py-3 text-sm font-extrabold text-[#10213A] transition hover:bg-[#65E6DF]">Start with a client request <span>→</span></a>
+                </div>
+                <div className="relative rounded-2xl border border-white/10 bg-white/[.07] p-5 backdrop-blur-sm sm:p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-bold uppercase tracking-[.16em] text-[#AAB8CC]">A clearer workflow</p>
+                    <span className="rounded-full bg-[#19C6C2]/15 px-2.5 py-1 text-[10px] font-bold text-[#8BF0E9]">3 simple steps</span>
+                  </div>
+                  <div className="mt-5 space-y-4">
+                    <div className="flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#19C6C2] text-xs font-black text-[#10213A]">01</span><div><p className="text-sm font-bold text-white">Bring the request</p><p className="mt-1 text-xs leading-5 text-[#AAB8CC]">Start with the client's original words.</p></div></div>
+                    <div className="h-px bg-white/10" />
+                    <div className="flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-xs font-black text-[#8BF0E9]">02</span><div><p className="text-sm font-bold text-white">Find the unknowns</p><p className="mt-1 text-xs leading-5 text-[#AAB8CC]">Separate evidence from open decisions.</p></div></div>
+                    <div className="h-px bg-white/10" />
+                    <div className="flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-xs font-black text-[#8BF0E9]">03</span><div><p className="text-sm font-bold text-white">Shape the brief</p><p className="mt-1 text-xs leading-5 text-[#AAB8CC]">Turn answers into a practical checklist.</p></div></div>
+                  </div>
+                </div>
               </div>
-              <div className="relative mt-8 grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
-                <div className="rounded-xl border border-white/10 bg-white/[.07] p-3"><p className="text-[10px] uppercase tracking-wider text-[#AAB8CC]">Evidence</p><p className="mt-1 text-sm font-bold text-white">Stay grounded</p></div>
-                <div className="rounded-xl border border-white/10 bg-white/[.07] p-3"><p className="text-[10px] uppercase tracking-wider text-[#AAB8CC]">Questions</p><p className="mt-1 text-sm font-bold text-white">Prioritise impact</p></div>
-                <div className="rounded-xl border border-white/10 bg-white/[.07] p-3"><p className="text-[10px] uppercase tracking-wider text-[#AAB8CC]">Brief</p><p className="mt-1 text-sm font-bold text-white">Make it usable</p></div>
+              <div className="relative mt-7 grid max-w-3xl grid-cols-3 gap-2 border-t border-white/10 pt-5 sm:gap-4">
+                <div><p className="text-[10px] font-semibold uppercase tracking-wider text-[#AAB8CC]">Evidence</p><p className="mt-1 text-xs font-bold text-white sm:text-sm">Stay grounded</p></div>
+                <div><p className="text-[10px] font-semibold uppercase tracking-wider text-[#AAB8CC]">Questions</p><p className="mt-1 text-xs font-bold text-white sm:text-sm">Prioritise impact</p></div>
+                <div><p className="text-[10px] font-semibold uppercase tracking-wider text-[#AAB8CC]">Brief</p><p className="mt-1 text-xs font-bold text-white sm:text-sm">Make it usable</p></div>
               </div>
             </section>
 
