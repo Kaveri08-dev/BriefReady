@@ -538,6 +538,13 @@ export default function Home() {
   const unclearCount = findings.filter((f) => f.category === "Unclear").length;
   const missingCount = findings.filter((f) => f.category === "Missing").length;
   const progress = deliverables.length ? Math.round((completed.length / deliverables.length) * 100) : 0;
+  const workspaceInfo = {
+    home: { step: "Workspace overview", title: "Your project library", description: "Every client request starts here. Open a saved project or create a fresh analysis.", number: "01" },
+    analysis: { step: "Understand the request", title: "Analysis Studio", description: "Separate what the client actually said from assumptions, vague wording, and unanswered decisions.", number: "02" },
+    clarification: { step: "Resolve open decisions", title: "Clarification Desk", description: "Turn uncertainty into focused questions, record the client's answers, and keep decisions visible.", number: "03" },
+    brief: { step: "Prepare the handoff", title: "Project Brief", description: "Shape the agreed scope into an editable brief and a practical deliverables checklist.", number: "04" },
+    changes: { step: "Track what changed", title: "Change History", description: "Compare updated requests with the previous version before accepting a scope change.", number: "05" },
+  }[workspace];
 
   return (
     <main data-workspace={workspace} className="min-h-screen bg-[#FFF9F7] text-[#302A35]">
@@ -548,11 +555,11 @@ export default function Home() {
           <div className="mt-10">
             <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#607D9B]">Workspace</p>
             <nav className="space-y-1 text-sm">
-              <button type="button" onClick={() => setWorkspace("home")} className="flex w-full items-center gap-3 rounded-xl bg-white/10 px-3 py-3 text-left font-semibold text-white"><span>⌂</span> Home / Project Library</button>
-              <button type="button" onClick={() => setWorkspace("analysis")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[#F8EDEC] transition hover:bg-white/10 hover:text-white"><span>✦</span> Analysis Studio</button>
-              <button type="button" onClick={() => setWorkspace("clarification")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[#F8EDEC] transition hover:bg-white/10 hover:text-white"><span>✳</span> Clarification Desk</button>
-              <button type="button" onClick={() => setWorkspace("brief")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[#F8EDEC] transition hover:bg-white/10 hover:text-white"><span>▤</span> Project Brief</button>
-              <button type="button" onClick={() => setWorkspace("changes")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[#F8EDEC] transition hover:bg-white/10 hover:text-white"><span>⟳</span> Change History</button>
+              {(["home", "analysis", "clarification", "brief", "changes"] as const).map((item) => {
+                const labels = { home: "Project Library", analysis: "Analysis Studio", clarification: "Clarification Desk", brief: "Project Brief", changes: "Change History" };
+                const icons = { home: "⌂", analysis: "✦", clarification: "✳", brief: "▤", changes: "⟳" };
+                return <button key={item} type="button" aria-current={workspace === item ? "page" : undefined} onClick={() => setWorkspace(item)} className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm transition ${workspace === item ? "border-white/15 bg-white/12 font-bold text-white shadow-inner" : "border-transparent font-medium text-[#D8D0E5] hover:bg-white/10 hover:text-white"}`}><span className="w-5 text-center">{icons[item]}</span>{labels[item]}</button>;
+              })}
             </nav>
           </div>
           <div className="mt-auto rounded-2xl border border-white/10 bg-white/[.06] p-4">
@@ -576,16 +583,28 @@ export default function Home() {
               </div>
               <button type="button" onClick={() => setWorkspace("analysis")} className="rounded-xl bg-[#A96F78] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#915B65] sm:text-sm">+ New analysis</button>
             </div>
-            <nav className="flex gap-2 overflow-x-auto border-t border-[#F3F6F8] px-4 py-2 lg:hidden">
-              <button onClick={() => setWorkspace("home")} className="shrink-0 rounded-lg bg-[#F8E9E7] px-3 py-2 text-xs font-bold text-[#87545D]">Home</button>
-              <button onClick={() => setWorkspace("analysis")} className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Analysis Studio</button>
-              <button onClick={() => setWorkspace("clarification")} className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Clarification Desk</button>
-              <button onClick={() => setWorkspace("brief")} className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Project Brief</button>
-              <button onClick={() => setWorkspace("changes")} className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Change History</button>
+            <nav aria-label="Workspace navigation" className="flex gap-2 overflow-x-auto border-t border-[#E8E2F1] px-4 py-2 lg:hidden">
+              {(["home", "analysis", "clarification", "brief", "changes"] as const).map((item) => {
+                const labels = { home: "Home", analysis: "Analysis", clarification: "Clarify", brief: "Brief", changes: "Changes" };
+                return <button key={item} type="button" aria-current={workspace === item ? "page" : undefined} onClick={() => setWorkspace(item)} className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-bold transition ${workspace === item ? "border-[#D8CCFF] bg-[#EEE9FF] text-[#5D3ACB]" : "border-transparent text-[#777184] hover:bg-[#F7F5FC]"}`}>{labels[item]}</button>;
+              })}
             </nav>
           </header>
 
           <div className="mx-auto max-w-6xl px-4 py-7 sm:px-7 sm:py-9">
+            {workspace !== "home" && (
+              <section className="workspace-heading mb-6 rounded-2xl border border-[#E8E2F1] bg-white/90 p-5 shadow-sm sm:flex sm:items-end sm:justify-between sm:gap-6 sm:p-7">
+                <div className="max-w-2xl">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#7654E8]">{workspaceInfo.step}</p>
+                  <h1 className="mt-2 text-2xl font-black tracking-tight text-[#241D31] sm:text-3xl">{workspaceInfo.title}</h1>
+                  <p className="mt-2 max-w-xl text-sm leading-6 text-[#777184]">{workspaceInfo.description}</p>
+                </div>
+                <div className="mt-5 flex shrink-0 items-center gap-3 sm:mt-0">
+                  <span className="text-xs font-bold text-[#777184]">WORKFLOW</span>
+                  <span className="rounded-xl bg-[#EEE9FF] px-3 py-2 text-sm font-black text-[#5D3ACB]">{workspaceInfo.number} / 05</span>
+                </div>
+              </section>
+            )}
             <section id="overview" className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#17243A] via-[#607D9B] to-[#7890AA] p-6 text-white shadow-[0_14px_40px_rgba(91,76,134,0.16)] sm:p-9">
               
               
