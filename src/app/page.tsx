@@ -522,7 +522,7 @@ export default function Home() {
               </div>
               <div className="hidden lg:block">
                 <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#607D9B]">Your workspace</p>
-                <p className="text-sm font-bold text-[#17243A]">Your project library</p>
+                <p className="text-sm font-bold text-[#493743]">{workspace === "home" ? "Your project library" : workspace === "analysis" ? "Analysis Studio" : workspace === "clarification" ? "Clarification Desk" : workspace === "brief" ? "Project Brief" : "Change History"}</p>
               </div>
               <button type="button" onClick={() => setWorkspace("analysis")} className="rounded-xl bg-[#A96F78] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#915B65] sm:text-sm">+ New analysis</button>
             </div>
@@ -544,7 +544,7 @@ export default function Home() {
                   <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-[#E8EDF2]"><span className="h-1.5 w-1.5 rounded-full bg-[#DCEBE7]" /> BRIEFREADY STUDIO</div>
                   <h1 className="mt-5 max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-5xl">Turn client requests into <span className="text-[#DCEBE7]">clear plans.</span></h1>
                   <p className="mt-4 max-w-xl text-sm leading-7 text-[#D5DEE7] sm:text-base">Analyse the wording, uncover open decisions, and build an evidence-led brief before the work begins.</p>
-                  <a href="#client-request" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#DCEBE7] px-5 py-3 text-sm font-extrabold text-[#17243A] transition hover:bg-white">Create your first clear brief <span>→</span></a>
+                  <button type="button" onClick={() => setWorkspace("analysis")} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#FFF9F7] px-5 py-3 text-sm font-extrabold text-[#493743] transition hover:bg-[#F8E9E7]">Create your first clear brief <span>→</span></button>
                 </div>
                 <div className="relative rounded-2xl border border-white/10 bg-white/[.07] p-5 backdrop-blur-sm sm:p-6">
                   <div className="flex items-center justify-between gap-3">
