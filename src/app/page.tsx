@@ -23,6 +23,19 @@ type ChangeReport = {
   removed: string[];
   unchanged: string[];
 };
+type SavedAnalysis = {
+  id: string;
+  title: string;
+  createdAt: string;
+  message: string;
+  findings: Finding[];
+  questions: Question[];
+  deliverables: string[];
+  completed: string[];
+  summary: string;
+  replyLog: string[];
+  previousMessage: string;
+};
 
 const sampleMessage =
   "Hi, I need a modern and professional website for my photography business. Please include an About page, a portfolio showcase, and a contact form. The design should be simple and user-friendly. I need it ASAP. My budget is affordable.";
@@ -213,11 +226,62 @@ export default function Home() {
   const [previousMessage, setPreviousMessage] = useState("");
   const [newDeliverable, setNewDeliverable] = useState("");
   const [notice, setNotice] = useState("");
+  const [savedAnalyses, setSavedAnalyses] = useState<SavedAnalysis[]>([]);
+  const [savedNotice, setSavedNotice] = useState("");
 
   const sourceText = useMemo(
     () => [message, ...replyLog].filter(Boolean).join("\n\n"),
     [message, replyLog]
   );
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("briefready-saved-analyses-v1");
+      if (stored) setSavedAnalyses(JSON.parse(stored) as SavedAnalysis[]);
+    } catch {
+      setSavedNotice("Saved analyses could not be loaded from this browser.");
+    }
+  }, []);
+
+  function persistSavedAnalyses(items: SavedAnalysis[]) {
+    setSavedAnalyses(items);
+    try {
+      window.localStorage.setItem("briefready-saved-analyses-v1", JSON.stringify(items));
+    } catch {
+      setSavedNotice("Your browser could not save this analysis. Try exporting the brief instead.");
+    }
+  }
+
+  function saveCurrentAnalysis() {
+    if (!analyzed || !message.trim()) return;
+    const item: SavedAnalysis = {
+      id: makeId(),
+      title: message.trim().replace(/\\s+/g, " ").slice(0, 58) || "Untitled project",
+      createdAt: new Date().toISOString(),
+      message, findings, questions, deliverables, completed, summary, replyLog, previousMessage,
+    };
+    persistSavedAnalyses([item, ...savedAnalyses].slice(0, 30));
+    setSavedNotice("Analysis saved on this device in this browser.");
+  }
+
+  function openSavedAnalysis(item: SavedAnalysis) {
+    setMessage(item.message);
+    setFindings(item.findings);
+    setQuestions(item.questions);
+    setDeliverables(item.deliverables);
+    setCompleted(item.completed);
+    setSummary(item.summary);
+    setReplyLog(item.replyLog);
+    setPreviousMessage(item.previousMessage);
+    setAnalyzed(true);
+    setNotice("Saved analysis opened. You can continue editing it.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function deleteSavedAnalysis(id: string) {
+    persistSavedAnalyses(savedAnalyses.filter((item) => item.id !== id));
+    setSavedNotice("Saved analysis deleted from this browser.");
+  }
 
   function analyze(text = sourceText) {
     if (!text.trim()) {
@@ -424,20 +488,10 @@ export default function Home() {
   const missingCount = findings.filter((f) => f.category === "Missing").length;
   const progress = deliverables.length ? Math.round((completed.length / deliverables.length) * 100) : 0;
 
-  useEffect(() => {
-    if (!analyzed) return;
-    const results = document.getElementById("analysis-results");
-    if (results) {
-      window.requestAnimationFrame(() => {
-        results.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-  }, [analyzed]);
-
   return (
-    <main className="min-h-screen bg-[#F8F5F1] text-[#25283B]">
+    <main className="min-h-screen bg-[#F4F6FB] text-[#202842]">
       <div className="mx-auto flex min-h-screen max-w-[1600px]">
-        <aside className="hidden w-[248px] shrink-0 border-r border-[#E9E2E8] bg-[#292943] px-5 py-7 text-white lg:flex lg:flex-col">
+        <aside className="hidden w-[248px] shrink-0 border-r border-[#E9E2E8] bg-[#202842] px-5 py-7 text-white lg:flex lg:flex-col">
           <a href="#overview" className="text-2xl font-black tracking-tight">BriefReady<span className="text-[#19C6C2]">.</span></a>
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-[.18em] text-[#9AAAC3]">Creative project command centre</p>
           <div className="mt-10">
@@ -452,7 +506,7 @@ export default function Home() {
             </nav>
           </div>
           <div className="mt-auto rounded-2xl border border-white/10 bg-white/[.06] p-4">
-            <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-[#B8A6DB] text-lg font-black text-[#25283B]">✦</div>
+            <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-[#7564B5] text-lg font-black text-[#25283B]">✦</div>
             <p className="text-sm font-bold">Clarity before creation.</p>
             <p className="mt-1 text-xs leading-5 text-[#AAB8CC]">Make decisions visible before the work begins.</p>
           </div>
@@ -467,13 +521,13 @@ export default function Home() {
                 <p className="text-[10px] text-slate-500">Project command centre</p>
               </div>
               <div className="hidden lg:block">
-                <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#6F638F]">Your workspace</p>
+                <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#7564B5]">Your workspace</p>
                 <p className="text-sm font-bold text-[#25283B]">Project clarity dashboard</p>
               </div>
-              <a href="#client-request" className="rounded-xl bg-[#B8A6DB] px-4 py-2.5 text-xs font-extrabold text-[#25283B] shadow-sm transition hover:bg-[#C9BCE5] sm:text-sm">+ New analysis</a>
+              <a href="#client-request" className="rounded-xl bg-[#B8A6DB] px-4 py-2.5 text-xs font-extrabold text-[#25283B] shadow-sm transition hover:bg-[#62519F] sm:text-sm">+ New analysis</a>
             </div>
             <nav className="flex gap-2 overflow-x-auto border-t border-[#EEF2F3] px-4 py-2 lg:hidden">
-              <a href="#overview" className="shrink-0 rounded-lg bg-[#F0EAF7] px-3 py-2 text-xs font-bold text-[#6F638F]">Overview</a>
+              <a href="#overview" className="shrink-0 rounded-lg bg-[#F1EDFA] px-3 py-2 text-xs font-bold text-[#6F638F]">Overview</a>
               <a href="#analysis" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Analysis</a>
               <a href="#spotlight" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Spotlight</a>
               <a href="#questions" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Questions</a>
@@ -521,7 +575,7 @@ export default function Home() {
               </div>
               <textarea id="client-message" aria-label="Original client message" value={message} onChange={(e) => { setMessage(e.target.value); setAnalyzed(false); }} rows={6} className="mt-5 w-full rounded-2xl border border-[#D8E2E8] bg-[#FCFAF8] p-4 text-sm leading-6 outline-none transition placeholder:text-slate-400 focus:border-[#19C6C2] focus:ring-4 focus:ring-[#19C6C2]/10" placeholder="Paste the client's full message here..." />
               <div className="mt-4 flex flex-wrap items-center gap-3">
-                <button type="button" onClick={() => { setMessage(sampleMessage); setAnalyzed(false); }} className="rounded-xl border border-[#DED3EC] bg-[#F0EAF7] px-4 py-3 text-sm font-bold text-[#6F638F] transition hover:bg-[#D3F5F2]">Try sample message</button>
+                <button type="button" onClick={() => { setMessage(sampleMessage); setAnalyzed(false); }} className="rounded-xl border border-[#E2DDF0] bg-[#F0EAF7] px-4 py-3 text-sm font-bold text-[#6F638F] transition hover:bg-[#D3F5F2]">Try sample message</button>
                 <button type="button" onClick={() => { setMessage(""); setReplyLog([]); setAnalyzed(false); setNotice(""); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Clear</button>
                 <button type="button" onClick={() => analyze()} className="rounded-xl bg-[#B8A6DB] px-6 py-3 text-sm font-extrabold text-[#25283B] shadow-lg shadow-[#19C6C2]/20 transition hover:bg-[#C9BCE5]">Analyse request →</button>
               </div>
@@ -530,8 +584,16 @@ export default function Home() {
 
             {notice && <p role="status" aria-live="polite" className="mt-4 rounded-xl border border-[#DED3EC] bg-[#F0EAF7] p-3 text-sm text-[#075E62]">{notice}</p>}
 
+            <section id="saved-analyses" className="mt-7 rounded-3xl border border-[#E6E0F0] bg-white p-5 shadow-[0_12px_35px_rgba(45,52,90,0.06)] sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#7665A8]">Your workspace</p><h2 className="mt-1 text-xl font-black text-[#25283B]">Saved analyses</h2><p className="mt-1 text-sm text-slate-500">Keep a project here and reopen it whenever you return on this browser.</p></div><span className="rounded-full bg-[#F1EDFA] px-3 py-1.5 text-xs font-bold text-[#7665A8]">{savedAnalyses.length} saved</span></div>
+              {savedNotice && <p role="status" className="mt-3 text-xs font-semibold text-[#537B78]">{savedNotice}</p>}
+              {savedAnalyses.length ? <div className="mt-4 grid gap-3 md:grid-cols-2">{savedAnalyses.map((item) => <article key={item.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-[#ECE8F3] bg-[#FCFBFE] p-4"><div><p className="text-sm font-bold text-[#25283B]">{item.title}{item.message.length > 58 ? "…" : ""}</p><p className="mt-1 text-xs text-slate-500">{new Date(item.createdAt).toLocaleString()} · {item.findings.length} findings · {item.questions.length} questions</p></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => openSavedAnalysis(item)} className="rounded-xl bg-[#7564B5] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#62519F]">Open analysis</button><button type="button" onClick={() => deleteSavedAnalysis(item.id)} className="rounded-xl border border-[#E7DDE5] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-[#FFF5F2]">Delete</button></div></article>)}</div> : <p className="mt-4 rounded-2xl border border-dashed border-[#DDD6EA] bg-[#FCFBFE] p-4 text-sm text-slate-500">No saved analyses yet. Run an analysis, then choose “Save analysis” to keep it here.</p>}
+              <p className="mt-3 text-[11px] leading-5 text-slate-400">Saved only in this browser on this device. It is not synced to an account or cloud. Avoid saving sensitive client information on a shared device.</p>
+            </section>
+
             {analyzed && (
-              <div id="analysis-results" className="scroll-mt-28 mt-7 space-y-6">
+              <div id="analysis-results" className="mt-7 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DDEBE8] bg-[#F2FAF8] p-4"><div><p className="text-sm font-bold text-[#285E5B]">Your analysis is ready</p><p className="mt-1 text-xs text-[#5C7775]">Review the findings, then save a copy to revisit later.</p></div><button type="button" onClick={saveCurrentAnalysis} className="rounded-xl bg-[#7564B5] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#62519F]">♡ Save analysis</button></div>
                 <section className="grid gap-3 sm:grid-cols-3">
                   <div className="rounded-2xl border border-[#DCE8DD] bg-[#EEF3EE] p-5"><div className="flex items-center justify-between"><p className="text-xs font-bold uppercase tracking-wider text-[#567B65]">Confirmed</p><span className="text-lg text-[#567B65]">✓</span></div><p className="mt-3 text-3xl font-black text-[#456650]">{confirmedCount}</p><p className="mt-1 text-xs text-[#6B8572]">Supported by a client quote</p></div>
                   <div className="rounded-2xl border border-[#EEDBD6] bg-[#F8ECE8] p-5"><div className="flex items-center justify-between"><p className="text-xs font-bold uppercase tracking-wider text-[#A46D67]">Needs clarity</p><span className="text-lg text-[#C18D83]">✳</span></div><p className="mt-3 text-3xl font-black text-[#A46D67]">{unclearCount}</p><p className="mt-1 text-xs text-[#986B59]">Wording to clarify with the client</p></div>
@@ -539,7 +601,7 @@ export default function Home() {
                 </section>
 
                 <section id="analysis" className="scroll-mt-24 rounded-3xl border border-[#E9E2E8] bg-white p-5 shadow-[0_10px_30px_rgba(55,45,70,0.055)] sm:p-7">
-                  <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#6F638F]">02 / Review the evidence</p><h2 className="mt-1 text-2xl font-black">Request analysis</h2><p className="mt-1 text-sm text-slate-500">Three lenses for understanding the request.</p></div><button type="button" onClick={addFinding} className="rounded-xl border border-[#DED3EC] bg-[#F7F2FA] px-4 py-2.5 text-sm font-bold text-[#6F638F]">+ Add finding</button></div>
+                  <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#6F638F]">02 / Review the evidence</p><h2 className="mt-1 text-2xl font-black">Request analysis</h2><p className="mt-1 text-sm text-slate-500">Three lenses for understanding the request.</p></div><button type="button" onClick={addFinding} className="rounded-xl border border-[#DED3EC] bg-[#F8F6FC] px-4 py-2.5 text-sm font-bold text-[#6F638F]">+ Add finding</button></div>
                   <div className="mt-5 grid gap-4 xl:grid-cols-3">
                     {([
                       { category: "Confirmed" as Category, title: "Confirmed", sub: "What the client actually said", color: "border-[#DCE8DD] bg-[#F5FBF7]", badge: "bg-[#DDF1E5] text-[#567B65]" },
