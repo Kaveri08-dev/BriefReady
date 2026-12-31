@@ -426,53 +426,6 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[#F2F7F8] text-[#10213A]">
-      <header className="border-b border-[#DCE9EC] bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-          <div>
-            <p className="text-xl font-black tracking-tight text-[#10213A]">BriefReady<span className="text-[#19C6C2]">.</span></p>
-            <p className="text-xs text-slate-500">Clear project briefs before work begins</p>
-          </div>
-          <a className="text-sm font-semibold text-[#087F83] underline" href="https://github.com/Kaveri08-dev/BriefReady">Source code</a>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-6xl px-5 py-10">
-        <section className="relative mb-8 overflow-hidden rounded-[2rem] bg-[#101C3A] px-6 py-9 text-white shadow-xl shadow-[#10213A]/10 sm:px-9 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-[.24em] text-[#65E6DF]">CLIENT REQUEST WORKSPACE · PROJECT CLARITY</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl">Turn vague requests into <span className="text-[#65E6DF]">clear projects.</span></h1>
-          <p className="mt-4 max-w-3xl leading-7 text-[#D2DCEB]">Separate what the client actually said from unclear wording and missing decisions. Keep the evidence visible, record replies, compare updates, and prepare an editable brief.</p>
-        </section>
-
-        <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
-          <label htmlFor="client-message" className="block text-lg font-bold">1. Original client message</label>
-          <p className="mb-3 mt-1 text-sm text-slate-500">Paste the complete request. The original wording is kept visible for evidence checking.</p>
-          <textarea id="client-message" value={message} onChange={(e) => { setMessage(e.target.value); setAnalyzed(false); }} rows={7} className="w-full rounded-xl border border-slate-300 p-4 leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" placeholder="Paste the client's full message here..." />
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" onClick={() => { setMessage(sampleMessage); setAnalyzed(false); }} className="rounded-xl border border-[#BCEDEA] bg-[#E6FAF8] px-4 py-3 text-sm font-bold text-[#087F83] transition hover:bg-[#D3F5F2]">Try sample message</button>
-            <button type="button" onClick={() => { setMessage(""); setReplyLog([]); setAnalyzed(false); setNotice(""); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold">Clear</button>
-            <button type="button" onClick={() => analyze()} className="rounded-xl bg-[#19C6C2] px-6 py-3 text-sm font-extrabold text-[#10213A] shadow-lg shadow-[#19C6C2]/20 transition hover:bg-[#65E6DF]">Analyse request</button>
-          </div>
-          <p className="mt-4 text-xs leading-5 text-slate-500">This version uses transparent rule-based analysis, not an AI model. It may miss unusual wording. A quote is evidence of what was said, not proof that the meaning is fully understood.</p>
-        </section>
-
-        {notice && <p role="status" aria-live="polite" className="mt-4 rounded-xl bg-blue-50 p-3 text-sm text-blue-900">{notice}</p>}
-
-        {analyzed && (
-          <div className="mt-8 space-y-8">
-            <section className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-green-200 bg-green-50 p-5"><p className="text-sm font-semibold text-green-900">Confirmed</p><p className="mt-2 text-3xl font-black text-green-800">{confirmedCount}</p></div>
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5"><p className="text-sm font-semibold text-amber-900">Unclear</p><p className="mt-2 text-3xl font-black text-amber-800">{unclearCount}</p></div>
-              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5"><p className="text-sm font-semibold text-rose-900">Missing</p><p className="mt-2 text-3xl font-black text-rose-800">{missingCount}</p></div>
-            </section>
-
-            <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-[#087F83]">Review and edit</p><h2 className="mt-1 text-2xl font-black">Evidence-checked findings</h2></div><button type="button" onClick={addFinding} className="rounded-lg border border-[#A9E4E1] bg-[#F0FBFA] px-4 py-2 text-sm font-bold text-[#087F83]">+ Add finding</button></div>
-              <p className="mt-2 text-sm text-slate-500">Change a finding's category, wording, explanation, or evidence. A finding cannot remain Confirmed unless its evidence is an exact quote in the original message or recorded replies.</p>
-              <div className="mt-5 space-y-4">
-                {findings.map((f) => {
-                  const evidenceValid = Boolean(f.evidence.trim() && sourceText.includes(f.evidence.trim()));
-                  return (
-    <main className="min-h-screen bg-[#F2F7F8] text-[#10213A]">
       <div className="mx-auto flex min-h-screen max-w-[1600px]">
         <aside className="hidden w-[248px] shrink-0 border-r border-[#DCE9EC] bg-[#101C3A] px-5 py-7 text-white lg:flex lg:flex-col">
           <a href="#overview" className="text-2xl font-black tracking-tight">BriefReady<span className="text-[#19C6C2]">.</span></a>
