@@ -168,6 +168,17 @@ main aside nav button:focus-visible, main header nav button:focus-visible {
   outline-offset: 3px;
 }
 
+/* Distinct identity for each dedicated workspace route */
+main[data-workspace="analysis"] .workspace-heading { border-left: 4px solid var(--violet); }
+main[data-workspace="clarification"] .workspace-heading { border-left: 4px solid var(--coral); }
+main[data-workspace="brief"] .workspace-heading { border-left: 4px solid #79A98F; }
+main[data-workspace="changes"] .workspace-heading { border-left: 4px solid #D4AE57; }
+main[data-workspace="analysis"] #client-request,
+main[data-workspace="analysis"] #analysis-results > section { box-shadow: 0 10px 30px rgba(61,43,104,.055); }
+main[data-workspace="clarification"] #analysis-results > section { border-radius: 22px; }
+main[data-workspace="brief"] #analysis-results > section { border-radius: 22px; }
+main[data-workspace="changes"] #analysis-results > section { border-radius: 22px; }
+
 /* Canvas and hierarchy */
 main > div > div { background: transparent; }
 main > div > div > div { max-width: 1240px; }
