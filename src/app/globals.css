@@ -141,3 +141,12 @@ main[data-workspace="changes"] #analysis-results > div:first-child { display: no
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+main[data-workspace] #accuracy-note,
+main[data-workspace] section[aria-labelledby="product-status"] { display: none; }
+main[data-workspace="home"] #accuracy-note,
+main[data-workspace="home"] section[aria-labelledby="product-status"] { display: block; }
+main[data-workspace="home"] #product-status { display: block; }
+main[data-workspace="home"] #overview a[href="#client-request"] { display: none; }
+main[data-workspace="home"] #overview button { box-shadow: 0 5px 16px rgba(73,55,67,.14); }
