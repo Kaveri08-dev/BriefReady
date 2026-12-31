@@ -378,11 +378,11 @@ export default function Home() {
     setDeliverables(result.deliverables);
     setCompleted([]);
     setSummary(
-      "SAMPLE PROJECT BRIEF\\n\\nClient request:\\n" + demoMessage +
-      "\\n\\nConfirmed points: " + result.findings.filter((item) => item.category === "Confirmed").length +
-      "\\nUnclear points: " + result.findings.filter((item) => item.category === "Unclear").length +
-      "\\nMissing decisions: " + result.findings.filter((item) => item.category === "Missing").length +
-      "\\n\\nThis is an example analysis. Review every finding and confirm decisions with the client."
+      "SAMPLE PROJECT BRIEF\n\nClient request:\n" + demoMessage +
+      "\n\nConfirmed points: " + result.findings.filter((item) => item.category === "Confirmed").length +
+      "\nUnclear points: " + result.findings.filter((item) => item.category === "Unclear").length +
+      "\nMissing decisions: " + result.findings.filter((item) => item.category === "Missing").length +
+      "\n\nThis is an example analysis. Review every finding and confirm decisions with the client."
     );
     setReplyLog([]);
     setClientReply("");
