@@ -239,7 +239,7 @@ export default function Home() {
       const stored = window.localStorage.getItem("briefready-saved-analyses-v1");
       if (stored) setSavedAnalyses(JSON.parse(stored) as SavedAnalysis[]);
     } catch {
-      setSavedNotice("Saved analyses could not be loaded from this browser.");
+      setSavedNotice("My projects could not be loaded from this browser.");
     }
   }, []);
 
@@ -489,11 +489,11 @@ export default function Home() {
   const progress = deliverables.length ? Math.round((completed.length / deliverables.length) * 100) : 0;
 
   return (
-    <main className="min-h-screen bg-[#F4F6FB] text-[#202842]">
+    <main className="min-h-screen bg-[#F7F6FC] text-[#202842]">
       <div className="mx-auto flex min-h-screen max-w-[1600px]">
-        <aside className="hidden w-[248px] shrink-0 border-r border-[#E9E2E8] bg-[#202842] px-5 py-7 text-white lg:flex lg:flex-col">
+        <aside className="hidden w-[248px] shrink-0 border-r border-[#E9E2E8] bg-gradient-to-b from-[#172554] via-[#20285A] to-[#173B59] px-5 py-7 text-white lg:flex lg:flex-col">
           <a href="#overview" className="text-2xl font-black tracking-tight">BriefReady<span className="text-[#19C6C2]">.</span></a>
-          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[.18em] text-[#9AAAC3]">Creative project command centre</p>
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[.18em] text-[#9AAAC3]">Your project clarity studio</p>
           <div className="mt-10">
             <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#7F91AD]">Workspace</p>
             <nav className="space-y-1 text-sm">
@@ -522,7 +522,7 @@ export default function Home() {
               </div>
               <div className="hidden lg:block">
                 <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#7564B5]">Your workspace</p>
-                <p className="text-sm font-bold text-[#25283B]">Project clarity dashboard</p>
+                <p className="text-sm font-bold text-[#25283B]">Welcome to your workspace</p>
               </div>
               <a href="#client-request" className="rounded-xl bg-[#B8A6DB] px-4 py-2.5 text-xs font-extrabold text-[#25283B] shadow-sm transition hover:bg-[#62519F] sm:text-sm">+ New analysis</a>
             </div>
@@ -537,15 +537,15 @@ export default function Home() {
           </header>
 
           <div className="mx-auto max-w-6xl px-4 py-7 sm:px-7 sm:py-9">
-            <section id="overview" className="relative overflow-hidden rounded-[1.75rem] bg-[#292943] p-6 text-white shadow-lg shadow-[#10213A]/10 sm:p-9">
+            <section id="overview" className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#252B62] via-[#403B78] to-[#147C86] p-6 text-white shadow-xl shadow-[#10213A]/10 sm:p-9">
               <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full border border-[#65E6DF]/15" />
               <div className="pointer-events-none absolute -right-5 -top-10 h-52 w-52 rounded-full border border-[#65E6DF]/15" />
               <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,.65fr)] lg:items-center">
                 <div>
                   <div className="inline-flex items-center gap-2 rounded-full border border-[#65E6DF]/25 bg-[#B8A6DB]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-[#8BF0E9]"><span className="h-1.5 w-1.5 rounded-full bg-[#B8A6DB]" /> Creative project command centre</div>
-                  <h1 className="mt-5 max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-5xl">Turn vague requests into <span className="text-[#E9C1B8]">clear projects.</span></h1>
-                  <p className="mt-4 max-w-xl text-sm leading-7 text-[#D2DCEB] sm:text-base">Understand client requests, surface missing decisions, and shape a brief your team can actually work from.</p>
-                  <a href="#client-request" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#B8A6DB] px-5 py-3 text-sm font-extrabold text-[#25283B] transition hover:bg-[#C9BCE5]">Start with a client request <span>→</span></a>
+                  <h1 className="mt-5 max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-5xl">Turn client requests into <span className="text-[#8BF0E9]">clear plans.</span></h1>
+                  <p className="mt-4 max-w-xl text-sm leading-7 text-[#D2DCEB] sm:text-base">Analyse the wording, uncover open decisions, and build an evidence-led brief before the work begins.</p>
+                  <a href="#client-request" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#B8A6DB] px-5 py-3 text-sm font-extrabold text-[#25283B] transition hover:bg-[#C9BCE5]">Create your first clear brief <span>→</span></a>
                 </div>
                 <div className="relative rounded-2xl border border-white/10 bg-white/[.07] p-5 backdrop-blur-sm sm:p-6">
                   <div className="flex items-center justify-between gap-3">
@@ -585,15 +585,15 @@ export default function Home() {
             {notice && <p role="status" aria-live="polite" className="mt-4 rounded-xl border border-[#DED3EC] bg-[#F0EAF7] p-3 text-sm text-[#075E62]">{notice}</p>}
 
             <section id="saved-analyses" className="mt-7 rounded-3xl border border-[#E6E0F0] bg-white p-5 shadow-[0_12px_35px_rgba(45,52,90,0.06)] sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#7665A8]">Your workspace</p><h2 className="mt-1 text-xl font-black text-[#25283B]">Saved analyses</h2><p className="mt-1 text-sm text-slate-500">Keep a project here and reopen it whenever you return on this browser.</p></div><span className="rounded-full bg-[#F1EDFA] px-3 py-1.5 text-xs font-bold text-[#7665A8]">{savedAnalyses.length} saved</span></div>
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#7665A8]">Your workspace</p><h2 className="mt-1 text-xl font-black text-[#25283B]">Saved analyses</h2><p className="mt-1 text-sm text-slate-500">Your recent work, ready to pick up again.</p></div><span className="rounded-full bg-[#F1EDFA] px-3 py-1.5 text-xs font-bold text-[#7665A8]">{savedAnalyses.length} saved</span></div>
               {savedNotice && <p role="status" className="mt-3 text-xs font-semibold text-[#537B78]">{savedNotice}</p>}
-              {savedAnalyses.length ? <div className="mt-4 grid gap-3 md:grid-cols-2">{savedAnalyses.map((item) => <article key={item.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-[#ECE8F3] bg-[#FCFBFE] p-4"><div><p className="text-sm font-bold text-[#25283B]">{item.title}{item.message.length > 58 ? "…" : ""}</p><p className="mt-1 text-xs text-slate-500">{new Date(item.createdAt).toLocaleString()} · {item.findings.length} findings · {item.questions.length} questions</p></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => openSavedAnalysis(item)} className="rounded-xl bg-[#7564B5] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#62519F]">Open analysis</button><button type="button" onClick={() => deleteSavedAnalysis(item.id)} className="rounded-xl border border-[#E7DDE5] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-[#FFF5F2]">Delete</button></div></article>)}</div> : <p className="mt-4 rounded-2xl border border-dashed border-[#DDD6EA] bg-[#FCFBFE] p-4 text-sm text-slate-500">No saved analyses yet. Run an analysis, then choose “Save analysis” to keep it here.</p>}
+              {savedAnalyses.length ? <div className="mt-4 grid gap-3 md:grid-cols-2">{savedAnalyses.map((item) => <article key={item.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-[#ECE8F3] bg-[#FCFBFE] p-4"><div><p className="text-sm font-bold text-[#25283B]">{item.title}{item.message.length > 58 ? "…" : ""}</p><p className="mt-1 text-xs text-slate-500">{new Date(item.createdAt).toLocaleString()} · {item.findings.length} findings · {item.questions.length} questions</p></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => openSavedAnalysis(item)} className="rounded-xl bg-[#7564B5] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#62519F]">Open analysis</button><button type="button" onClick={() => deleteSavedAnalysis(item.id)} className="rounded-xl border border-[#E7DDE5] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-[#FFF5F2]">Delete</button></div></article>)}</div> : <p className="mt-4 rounded-2xl border border-dashed border-[#DDD6EA] bg-[#FCFBFE] p-4 text-sm text-slate-500">No projects saved yet. Analyse a client request, then choose “Save analysis” to keep it here.</p>}
               <p className="mt-3 text-[11px] leading-5 text-slate-400">Saved only in this browser on this device. It is not synced to an account or cloud. Avoid saving sensitive client information on a shared device.</p>
             </section>
 
             {analyzed && (
               <div id="analysis-results" className="mt-7 space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DDEBE8] bg-[#F2FAF8] p-4"><div><p className="text-sm font-bold text-[#285E5B]">Your analysis is ready</p><p className="mt-1 text-xs text-[#5C7775]">Review the findings, then save a copy to revisit later.</p></div><button type="button" onClick={saveCurrentAnalysis} className="rounded-xl bg-[#7564B5] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#62519F]">♡ Save analysis</button></div>
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DDEBE8] bg-[#F2FAF8] p-4"><div><p className="text-sm font-bold text-[#285E5B]">Your analysis is ready</p><p className="mt-1 text-xs text-[#5C7775]">Review the findings, then save a copy to revisit later.</p></div><button type="button" onClick={saveCurrentAnalysis} className="rounded-xl bg-[#7564B5] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#62519F]">＋ Save project</button></div>
                 <section className="grid gap-3 sm:grid-cols-3">
                   <div className="rounded-2xl border border-[#DCE8DD] bg-[#EEF3EE] p-5"><div className="flex items-center justify-between"><p className="text-xs font-bold uppercase tracking-wider text-[#567B65]">Confirmed</p><span className="text-lg text-[#567B65]">✓</span></div><p className="mt-3 text-3xl font-black text-[#456650]">{confirmedCount}</p><p className="mt-1 text-xs text-[#6B8572]">Supported by a client quote</p></div>
                   <div className="rounded-2xl border border-[#EEDBD6] bg-[#F8ECE8] p-5"><div className="flex items-center justify-between"><p className="text-xs font-bold uppercase tracking-wider text-[#A46D67]">Needs clarity</p><span className="text-lg text-[#C18D83]">✳</span></div><p className="mt-3 text-3xl font-black text-[#A46D67]">{unclearCount}</p><p className="mt-1 text-xs text-[#986B59]">Wording to clarify with the client</p></div>
