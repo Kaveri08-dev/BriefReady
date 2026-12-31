@@ -804,6 +804,18 @@ export default function Home() {
                           <p className="text-sm font-bold text-[#241D31]">{item.title}</p>
                           <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#777184]">{item.message}</p>
                           <p className="mt-2 text-[11px] text-[#8B8498]">{new Date(item.createdAt).toLocaleString()} · {item.findings.length} findings · {item.questions.length} questions</p>
+                          <div className="mt-4">
+                            <div className="mb-2 flex items-center justify-between gap-2">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8B8498]">Deliverables progress</span>
+                              <span className="text-[10px] font-extrabold tabular-nums text-[#5D3ACB]">{item.completed.length}/{item.deliverables.length}</span>
+                            </div>
+                            <div className="h-2 overflow-hidden rounded-full bg-[#EEE9FF]">
+                              <div className="h-full rounded-full bg-[#7654E8] transition-all" style={{ width: (item.deliverables.length ? Math.min(100, Math.round(item.completed.length / item.deliverables.length * 100)) : 0) + "%" }} />
+                            </div>
+                            <p className="mt-2 text-[10px] font-semibold text-[#777184]">
+                              {item.deliverables.length > 0 && item.completed.length >= item.deliverables.length ? "Checklist complete" : item.completed.length > 0 ? "In progress" : "Not started"}
+                            </p>
+                          </div>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           <button type="button" onClick={() => openSavedAnalysis(item)} className="rounded-xl bg-[#7654E8] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#5D3ACB]">Open project →</button>
