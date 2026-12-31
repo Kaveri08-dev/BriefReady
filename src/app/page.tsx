@@ -121,7 +121,7 @@ function buildAnalysis(source: string): { findings: Finding[]; questions: Questi
     {
       key: "Deadline",
       present: /\b(by|before|on)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week|january|february|march|april|may|june|july|august|september|october|november|december|\d{1,2}[/-]\d{1,2}|\d{4}-\d{2}-\d{2})\b|\b(deadline|due date)\b/i.test(source),
-      question: "What is the exact delivery date, and are there milestone dates?",
+      question: "What exact delivery date and milestones do you expect?",
       reason: "The timeline affects scope and delivery planning.",
     },
     {
@@ -487,7 +487,7 @@ export default function Home() {
                         <textarea value={f.explanation} onChange={(e) => updateFinding(f.id, { explanation: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-2 font-normal" />
                       </label>
                       <label className="mt-3 block text-sm font-semibold">Evidence quote (must match the client text exactly to confirm)
-                        <textarea value={f.evidence} onChange={(e) => updateFinding(f.id, { evidence: e.target.value, category: f.category === "Confirmed" && !sourceText.includes(e.target.value.trim()) ? "Unclear" : f.category })} rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-2 font-normal" placeholder="Paste the exact client wording, or leave blank if missing." />
+                        <textarea value={f.evidence} onChange={(e) => updateFinding(f.id, { evidence: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-2 font-normal" placeholder="Paste the exact client wording, or leave blank if missing." />
                       </label>
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                         <p className={"text-xs " + (f.category === "Confirmed" && !evidenceValid ? "text-red-700" : "text-slate-500")}>{f.category === "Confirmed" ? (evidenceValid ? "Exact quote found in client text." : "Not confirmed: add an exact supporting quote.") : f.category === "Missing" ? "No supporting statement was found; ask the client." : "Review this point with the client."}</p>
