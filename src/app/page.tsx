@@ -472,87 +472,175 @@ export default function Home() {
                 {findings.map((f) => {
                   const evidenceValid = Boolean(f.evidence.trim() && sourceText.includes(f.evidence.trim()));
                   return (
-                    <article key={f.id} className="rounded-2xl border border-slate-200 p-4">
-                      <div className="grid gap-3 sm:grid-cols-[150px_1fr]">
-                        <label className="text-sm font-semibold">Category
-                          <select aria-label="Finding category" value={f.category} onChange={(e) => updateFinding(f.id, { category: e.target.value as Category })} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2">
-                            <option>Confirmed</option><option>Unclear</option><option>Missing</option>
-                          </select>
-                        </label>
-                        <label className="text-sm font-semibold">Finding
-                          <input value={f.text} onChange={(e) => updateFinding(f.id, { text: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 p-2" />
-                        </label>
-                      </div>
-                      <label className="mt-3 block text-sm font-semibold">Explanation
-                        <textarea value={f.explanation} onChange={(e) => updateFinding(f.id, { explanation: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-2 font-normal" />
-                      </label>
-                      <label className="mt-3 block text-sm font-semibold">Evidence quote (must match the client text exactly to confirm)
-                        <textarea value={f.evidence} onChange={(e) => updateFinding(f.id, { evidence: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-2 font-normal" placeholder="Paste the exact client wording, or leave blank if missing." />
-                      </label>
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                        <p className={"text-xs " + (f.category === "Confirmed" && !evidenceValid ? "text-red-700" : "text-slate-500")}>{f.category === "Confirmed" ? (evidenceValid ? "Exact quote found in client text." : "Not confirmed: add an exact supporting quote.") : f.category === "Missing" ? "No supporting statement was found; ask the client." : "Review this point with the client."}</p>
-                        <button type="button" onClick={() => setFindings((current) => current.filter((item) => item.id !== f.id))} className="text-xs font-semibold text-red-700 underline">Remove finding</button>
-                      </div>
-                    </article>
-                  );
-                })}
-                {findings.length === 0 && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">No findings were generated. You can add one manually.</p>}
-              </div>
-            </section>
-
-            <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#087F83]">Client conversation</p><h2 className="mt-1 text-2xl font-black">Record client answers</h2>
-              <p className="mt-2 text-sm text-slate-500">Enter a reply from the client. It is kept in this active browser session and included when the findings are refreshed.</p>
-              <textarea value={clientReply} onChange={(e) => setClientReply(e.target.value)} rows={3} className="mt-4 w-full rounded-xl border border-slate-300 p-3" placeholder="Paste or type the client's answer..." />
-              <button type="button" onClick={recordReply} className="mt-3 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">Record client reply and re-analyse</button>
-              {replyLog.length > 0 && <div className="mt-4 rounded-xl bg-slate-50 p-4"><h3 className="font-bold">Recorded conversation</h3>{replyLog.map((reply, i) => <p key={i} className="mt-2 text-sm leading-6 text-slate-700">{reply}</p>)}</div>}
-            </section>
-
-            <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#087F83]">Decision Change Detector</p><h2 className="mt-1 text-2xl font-black">Compare a later client message</h2>
-              <p className="mt-2 text-sm text-slate-500">Paste the complete updated message. BriefReady compares its sentences with the current version and shows what was added, removed, or unchanged before you accept it.</p>
-              <textarea value={updateMessage} onChange={(e) => { setUpdateMessage(e.target.value); setChangeReport(null); }} rows={5} className="mt-4 w-full rounded-xl border border-slate-300 p-3" placeholder="Paste the updated full client message here..." />
-              <div className="mt-3 flex flex-wrap gap-3"><button type="button" onClick={compareUpdate} className="rounded-xl border border-[#A9E4E1] bg-[#F0FBFA] px-5 py-3 text-sm font-bold text-[#087F83] transition hover:bg-[#DDF7F5]">Compare changes</button>{changeReport && <button type="button" onClick={acceptUpdate} className="rounded-xl bg-[#19C6C2] px-5 py-3 text-sm font-extrabold text-[#10213A] shadow-sm transition hover:bg-[#65E6DF]">Accept update and refresh brief</button>}</div>
-              {changeReport && <div className="mt-5 grid gap-3 md:grid-cols-3">
-                <div className="rounded-xl bg-green-50 p-4"><h3 className="font-bold text-green-900">Added ({changeReport.added.length})</h3>{changeReport.added.map((s, i) => <p key={i} className="mt-2 text-sm text-green-900">+ {s}</p>)}{!changeReport.added.length && <p className="mt-2 text-sm text-slate-500">None</p>}</div>
-                <div className="rounded-xl bg-rose-50 p-4"><h3 className="font-bold text-rose-900">Removed ({changeReport.removed.length})</h3>{changeReport.removed.map((s, i) => <p key={i} className="mt-2 text-sm text-rose-900">− {s}</p>)}{!changeReport.removed.length && <p className="mt-2 text-sm text-slate-500">None</p>}</div>
-                <div className="rounded-xl bg-blue-50 p-4"><h3 className="font-bold text-blue-900">Unchanged ({changeReport.unchanged.length})</h3>{changeReport.unchanged.map((s, i) => <p key={i} className="mt-2 text-sm text-blue-900">= {s}</p>)}{!changeReport.unchanged.length && <p className="mt-2 text-sm text-slate-500">None</p>}</div>
-              </div>}
-              {previousMessage && <details className="mt-4 rounded-xl bg-slate-50 p-4"><summary className="cursor-pointer font-semibold">View previous accepted message</summary><p className="mt-3 whitespace-pre-wrap text-sm text-slate-600">{previousMessage}</p></details>}
-            </section>
-
-            <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#087F83]">Impact-based ranking</p><h2 className="mt-1 text-2xl font-black">Questions to ask the client</h2>
-              <p className="mt-2 text-sm text-slate-500">High-impact questions appear first. Add the client's answer to keep a record.</p>
-              <div className="mt-5 space-y-4">
-                {questions.map((q) => <article key={q.id} className="rounded-xl border border-slate-200 p-4">
-                  <span className={"rounded-full px-3 py-1 text-xs font-bold " + (q.impact === "High" ? "bg-amber-100 text-amber-900" : "bg-blue-100 text-blue-900")}>{q.impact} impact</span>
-                  <h3 className="mt-3 font-bold">{q.question}</h3><p className="mt-1 text-sm text-slate-500">{q.reason}</p>
-                  <label className="mt-3 block text-sm font-semibold">Client's answer
-                    <textarea value={q.answer} onChange={(e) => setQuestions((current) => current.map((item) => item.id === q.id ? { ...item, answer: e.target.value } : item))} rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-2 font-normal" placeholder="Enter the answer here..." />
-                  </label>
-                  <button type="button" onClick={() => recordAnswer(q.id)} className="mt-2 text-sm font-bold text-blue-800 underline">Record answer</button>
-                </article>)}
-              </div>
-            </section>
-
-            <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#087F83]">Editable project brief</p><h2 className="mt-1 text-2xl font-black">Project summary</h2>
-              <textarea aria-label="Editable project summary" value={summary} onChange={(e) => setSummary(e.target.value)} rows={7} className="mt-4 w-full rounded-xl border border-slate-300 p-4 leading-6" />
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h3 className="text-xl font-black">Deliverables checklist</h3><span className="rounded-full bg-blue-50 px-3 py-2 text-sm font-bold text-blue-800">{completed.length}/{deliverables.length} complete · {progress}%</span></div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-blue-700 transition-all" style={{ width: progress + "%" }} /></div>
-              <div className="mt-4 space-y-2">{deliverables.map((item) => <label key={item} className="flex items-center gap-3 rounded-lg border border-slate-100 p-3"><input type="checkbox" checked={completed.includes(item)} onChange={() => toggleDeliverable(item)} className="h-4 w-4" /><span className={completed.includes(item) ? "text-slate-400 line-through" : "text-slate-800"}>{item}</span></label>)}</div>
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row"><input value={newDeliverable} onChange={(e) => setNewDeliverable(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 p-3" placeholder="Add a deliverable..." /><button type="button" onClick={addDeliverable} className="rounded-lg border border-[#A9E4E1] bg-[#F0FBFA] px-4 py-3 text-sm font-bold text-[#087F83]">Add deliverable</button></div>
-              <div className="mt-6 flex flex-wrap gap-3"><button type="button" onClick={downloadTxt} className="rounded-xl border border-[#A9E4E1] bg-[#F0FBFA] px-5 py-3 text-sm font-bold text-[#087F83] transition hover:bg-[#DDF7F5]">Download TXT</button><button type="button" onClick={downloadPdf} className="rounded-xl bg-[#19C6C2] px-5 py-3 text-sm font-extrabold text-[#10213A] shadow-sm transition hover:bg-[#65E6DF]">Export PDF</button></div>
-            </section>
-
-            <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
-              <h2 className="font-bold">Important accuracy and privacy note</h2>
-              <p className="mt-2">This release uses rule-based pattern matching, not an LLM. It cannot understand every possible message or guarantee that no requirement is missed. Confirmed items require an exact supporting quote, but a human must still verify meaning with the client. Replies and edits are held in the active page session and are not saved to an account or database.</p>
-            </section>
+    <main className="min-h-screen bg-[#F2F7F8] text-[#10213A]">
+      <div className="mx-auto flex min-h-screen max-w-[1600px]">
+        <aside className="hidden w-[248px] shrink-0 border-r border-[#DCE9EC] bg-[#101C3A] px-5 py-7 text-white lg:flex lg:flex-col">
+          <a href="#overview" className="text-2xl font-black tracking-tight">BriefReady<span className="text-[#19C6C2]">.</span></a>
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[.18em] text-[#9AAAC3]">Creative project command centre</p>
+          <div className="mt-10">
+            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#7F91AD]">Workspace</p>
+            <nav className="space-y-1 text-sm">
+              <a href="#overview" className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-3 font-semibold text-white"><span className="text-[#65E6DF]">◈</span> Overview</a>
+              <a href="#analysis" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>▦</span> Request analysis</a>
+              <a href="#spotlight" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>✳</span> Ambiguity spotlight</a>
+              <a href="#questions" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>↗</span> Priority questions</a>
+              <a href="#brief" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>▤</span> Project brief</a>
+              <a href="#changes" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>⟳</span> Change history</a>
+            </nav>
           </div>
-        )}
-        <footer className="mt-12 border-t border-[#DCE9EC] pt-6 text-sm text-slate-500">BriefReady · Don&apos;t guess. Ask before you build.</footer>
+          <div className="mt-auto rounded-2xl border border-white/10 bg-white/[.06] p-4">
+            <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-[#19C6C2] text-lg font-black text-[#10213A]">✦</div>
+            <p className="text-sm font-bold">Clarity before creation.</p>
+            <p className="mt-1 text-xs leading-5 text-[#AAB8CC]">Make decisions visible before the work begins.</p>
+          </div>
+          <a className="mt-5 text-xs font-semibold text-[#65E6DF] hover:underline" href="https://github.com/Kaveri08-dev/BriefReady">View source code ↗</a>
+        </aside>
+
+        <div className="min-w-0 flex-1">
+          <header className="sticky top-0 z-20 border-b border-[#DCE9EC] bg-white/90 backdrop-blur">
+            <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-7">
+              <div className="lg:hidden">
+                <p className="text-lg font-black tracking-tight">BriefReady<span className="text-[#19C6C2]">.</span></p>
+                <p className="text-[10px] text-slate-500">Project command centre</p>
+              </div>
+              <div className="hidden lg:block">
+                <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#087F83]">Your workspace</p>
+                <p className="text-sm font-bold text-[#10213A]">Project clarity dashboard</p>
+              </div>
+              <a href="#client-request" className="rounded-xl bg-[#19C6C2] px-4 py-2.5 text-xs font-extrabold text-[#10213A] shadow-sm transition hover:bg-[#65E6DF] sm:text-sm">+ New analysis</a>
+            </div>
+            <nav className="flex gap-2 overflow-x-auto border-t border-[#EEF2F3] px-4 py-2 lg:hidden">
+              <a href="#overview" className="shrink-0 rounded-lg bg-[#E6FAF8] px-3 py-2 text-xs font-bold text-[#087F83]">Overview</a>
+              <a href="#analysis" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Analysis</a>
+              <a href="#spotlight" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Spotlight</a>
+              <a href="#questions" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Questions</a>
+              <a href="#brief" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Brief</a>
+              <a href="#changes" className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Changes</a>
+            </nav>
+          </header>
+
+          <div className="mx-auto max-w-6xl px-4 py-7 sm:px-7 sm:py-9">
+            <section id="overview" className="relative overflow-hidden rounded-[2rem] bg-[#101C3A] p-6 text-white shadow-xl shadow-[#10213A]/10 sm:p-9">
+              <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-[#65E6DF]/20" />
+              <div className="pointer-events-none absolute -right-4 -top-12 h-48 w-48 rounded-full border border-[#65E6DF]/20" />
+              <div className="relative max-w-3xl">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#65E6DF]/25 bg-[#19C6C2]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-[#8BF0E9]"><span className="h-1.5 w-1.5 rounded-full bg-[#19C6C2]" /> Creative project command centre</div>
+                <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight sm:text-5xl">Turn vague requests into <span className="text-[#65E6DF]">clear projects.</span></h1>
+                <p className="mt-4 max-w-2xl text-sm leading-7 text-[#D2DCEB] sm:text-base">A calmer way to understand client requests, surface missing decisions, and shape a brief your team can actually work from.</p>
+                <a href="#client-request" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#19C6C2] px-5 py-3 text-sm font-extrabold text-[#10213A] transition hover:bg-[#65E6DF]">Start with a client request <span>→</span></a>
+              </div>
+              <div className="relative mt-8 grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
+                <div className="rounded-xl border border-white/10 bg-white/[.07] p-3"><p className="text-[10px] uppercase tracking-wider text-[#AAB8CC]">Evidence</p><p className="mt-1 text-sm font-bold text-white">Stay grounded</p></div>
+                <div className="rounded-xl border border-white/10 bg-white/[.07] p-3"><p className="text-[10px] uppercase tracking-wider text-[#AAB8CC]">Questions</p><p className="mt-1 text-sm font-bold text-white">Prioritise impact</p></div>
+                <div className="rounded-xl border border-white/10 bg-white/[.07] p-3"><p className="text-[10px] uppercase tracking-wider text-[#AAB8CC]">Brief</p><p className="mt-1 text-sm font-bold text-white">Make it usable</p></div>
+              </div>
+            </section>
+
+            <section id="client-request" className="mt-6 rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#087F83]">01 / Start here</p><h2 className="mt-1 text-xl font-black sm:text-2xl">Client request</h2><p className="mt-1 text-sm text-slate-500">Paste the original message. Keep the client's words intact.</p></div>
+                <span className="rounded-full bg-[#E6FAF8] px-3 py-1.5 text-xs font-bold text-[#087F83]">Original source</span>
+              </div>
+              <textarea id="client-message" aria-label="Original client message" value={message} onChange={(e) => { setMessage(e.target.value); setAnalyzed(false); }} rows={6} className="mt-5 w-full rounded-2xl border border-[#D8E2E8] bg-[#FAFCFD] p-4 text-sm leading-6 outline-none transition placeholder:text-slate-400 focus:border-[#19C6C2] focus:ring-4 focus:ring-[#19C6C2]/10" placeholder="Paste the client's full message here..." />
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button type="button" onClick={() => { setMessage(sampleMessage); setAnalyzed(false); }} className="rounded-xl border border-[#BCEDEA] bg-[#E6FAF8] px-4 py-3 text-sm font-bold text-[#087F83] transition hover:bg-[#D3F5F2]">Try sample message</button>
+                <button type="button" onClick={() => { setMessage(""); setReplyLog([]); setAnalyzed(false); setNotice(""); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Clear</button>
+                <button type="button" onClick={() => analyze()} className="rounded-xl bg-[#19C6C2] px-6 py-3 text-sm font-extrabold text-[#10213A] shadow-lg shadow-[#19C6C2]/20 transition hover:bg-[#65E6DF]">Analyse request →</button>
+              </div>
+              <p className="mt-4 text-xs leading-5 text-slate-500">Transparent rule-based analysis, not an AI model. It may miss unusual wording. A quote shows what was said; it does not guarantee the intended meaning.</p>
+            </section>
+
+            {notice && <p role="status" aria-live="polite" className="mt-4 rounded-xl border border-[#BCEDEA] bg-[#E6FAF8] p-3 text-sm text-[#075E62]">{notice}</p>}
+
+            {analyzed && (
+              <div className="mt-7 space-y-6">
+                <section className="grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-2xl border border-[#CBE8D8] bg-[#EAF6EF] p-5"><div className="flex items-center justify-between"><p className="text-xs font-bold uppercase tracking-wider text-[#216B4C]">Confirmed</p><span className="text-lg text-[#216B4C]">✓</span></div><p className="mt-3 text-3xl font-black text-[#17583D]">{confirmedCount}</p><p className="mt-1 text-xs text-[#47745F]">Supported by a client quote</p></div>
+                  <div className="rounded-2xl border border-[#F4D8C6] bg-[#FFF2E9] p-5"><div className="flex items-center justify-between"><p className="text-xs font-bold uppercase tracking-wider text-[#A65332]">Needs clarity</p><span className="text-lg text-[#D97850]">✳</span></div><p className="mt-3 text-3xl font-black text-[#A65332]">{unclearCount}</p><p className="mt-1 text-xs text-[#986B59]">Wording to clarify with the client</p></div>
+                  <div className="rounded-2xl border border-[#D5DDF0] bg-[#EDF1FA] p-5"><div className="flex items-center justify-between"><p className="text-xs font-bold uppercase tracking-wider text-[#3F568B]">Missing</p><span className="text-lg text-[#526FE5]">＋</span></div><p className="mt-3 text-3xl font-black text-[#304777]">{missingCount}</p><p className="mt-1 text-xs text-[#617292]">Decisions not found in the request</p></div>
+                </section>
+
+                <section id="analysis" className="scroll-mt-24 rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+                  <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#087F83]">02 / Review the evidence</p><h2 className="mt-1 text-2xl font-black">Request analysis</h2><p className="mt-1 text-sm text-slate-500">Three lenses for understanding the request.</p></div><button type="button" onClick={addFinding} className="rounded-xl border border-[#A9E4E1] bg-[#F0FBFA] px-4 py-2.5 text-sm font-bold text-[#087F83]">+ Add finding</button></div>
+                  <div className="mt-5 grid gap-4 xl:grid-cols-3">
+                    {([
+                      { category: "Confirmed" as Category, title: "Confirmed", sub: "What the client actually said", color: "border-[#CBE8D8] bg-[#F5FBF7]", badge: "bg-[#DDF1E5] text-[#216B4C]" },
+                      { category: "Unclear" as Category, title: "Needs clarity", sub: "What could mean several things", color: "border-[#F4D8C6] bg-[#FFFAF6]", badge: "bg-[#FFE8D9] text-[#A65332]" },
+                      { category: "Missing" as Category, title: "Missing decisions", sub: "What still needs an answer", color: "border-[#D5DDF0] bg-[#F7F8FC]", badge: "bg-[#E7ECFA] text-[#3F568B]" },
+                    ]).map((group) => (
+                      <div key={group.category} className={"rounded-2xl border p-3 " + group.color}>
+                        <div className="px-1 pb-3"><span className={"rounded-full px-2.5 py-1 text-[10px] font-bold " + group.badge}>{findings.filter((f) => f.category === group.category).length} items</span><h3 className="mt-3 text-base font-black">{group.title}</h3><p className="mt-1 text-xs text-slate-500">{group.sub}</p></div>
+                        <div className="space-y-3">
+                          {findings.filter((f) => f.category === group.category).map((f) => {
+                            const evidenceValid = Boolean(f.evidence.trim() && sourceText.includes(f.evidence.trim()));
+                            return <article key={f.id} className="rounded-xl border border-white bg-white p-3 shadow-sm">
+                              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Finding title<input value={f.text} onChange={(e) => updateFinding(f.id, { text: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-sm font-semibold normal-case tracking-normal text-[#10213A]" /></label>
+                              <label className="mt-3 block text-[10px] font-bold uppercase tracking-wider text-slate-500">Category<select aria-label="Finding category" value={f.category} onChange={(e) => updateFinding(f.id, { category: e.target.value as Category })} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm font-medium normal-case tracking-normal text-[#10213A]"><option>Confirmed</option><option>Unclear</option><option>Missing</option></select></label>
+                              <label className="mt-3 block text-[10px] font-bold uppercase tracking-wider text-slate-500">Why it matters<textarea value={f.explanation} onChange={(e) => updateFinding(f.id, { explanation: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs font-normal normal-case tracking-normal text-slate-700" /></label>
+                              <label className="mt-3 block text-[10px] font-bold uppercase tracking-wider text-slate-500">Evidence quote<textarea value={f.evidence} onChange={(e) => updateFinding(f.id, { evidence: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs font-normal normal-case tracking-normal text-slate-700" placeholder="Exact client wording, if available" /></label>
+                              <p className={"mt-2 text-[10px] font-semibold " + (f.category === "Confirmed" && !evidenceValid ? "text-red-700" : "text-slate-500")}>{f.category === "Confirmed" ? (evidenceValid ? "✓ Exact quote found" : "Not confirmed: add an exact quote") : f.category === "Missing" ? "No supporting statement found" : "Review this point with the client"}</p>
+                              <button type="button" onClick={() => setFindings((current) => current.filter((item) => item.id !== f.id))} className="mt-2 text-[10px] font-bold text-rose-700 underline">Remove finding</button>
+                            </article>;
+                          })}
+                          {!findings.some((f) => f.category === group.category) && <p className="rounded-xl border border-dashed border-slate-200 bg-white/70 p-4 text-xs text-slate-500">Nothing in this category yet.</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section id="spotlight" className="scroll-mt-24 rounded-3xl border border-[#F4D8C6] bg-[#FFF8F2] p-5 sm:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#B45D3B]">03 / Look closer</p><h2 className="mt-1 text-2xl font-black">Ambiguity spotlight</h2><p className="mt-1 text-sm text-slate-600">Phrases that deserve a second look before anyone starts building.</p></div><span className="rounded-full bg-[#FFE7D8] px-3 py-1.5 text-xs font-bold text-[#A65332]">{unclearCount} to clarify</span></div>
+                  {findings.filter((f) => f.category === "Unclear").length ? <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{findings.filter((f) => f.category === "Unclear").slice(0, 6).map((f) => <article key={f.id} className="rounded-2xl border border-[#F4D8C6] bg-white p-4"><span className="inline-flex rounded-lg bg-[#FFF0E7] px-2.5 py-1 text-xs font-black text-[#B45D3B]">“{f.text}”</span><p className="mt-3 text-sm leading-6 text-slate-700">{f.explanation}</p>{f.evidence && <p className="mt-3 border-l-2 border-[#F0A17C] pl-3 text-xs italic leading-5 text-slate-500">{f.evidence}</p>}</article>)}</div> : <p className="mt-5 rounded-xl border border-dashed border-[#E9CDBD] bg-white/70 p-4 text-sm text-slate-600">No unclear phrases were flagged by the current rule-based checks.</p>}
+                </section>
+
+                <section id="questions" className="scroll-mt-24 rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+                  <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#087F83]">04 / Decide what to ask</p><h2 className="mt-1 text-2xl font-black">Question priority board</h2><p className="mt-1 text-sm text-slate-500">Start with decisions that can change cost, scope, or delivery.</p></div>
+                  <div className="mt-5 grid gap-3 lg:grid-cols-2">
+                    {questions.map((q, index) => <article key={q.id} className="rounded-2xl border border-[#DCE9EC] bg-[#FBFDFD] p-4">
+                      <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Question {String(index + 1).padStart(2, "0")}</span><span className={"rounded-full px-2.5 py-1 text-[10px] font-bold " + (q.impact === "High" ? "bg-[#FFF0E7] text-[#A65332]" : "bg-[#E6FAF8] text-[#087F83]")}>{q.impact} impact</span></div>
+                      <h3 className="mt-3 font-bold leading-6">{q.question}</h3><p className="mt-2 text-xs leading-5 text-slate-500">{q.reason}</p>
+                      <label className="mt-4 block text-xs font-bold text-slate-600">Client's answer<textarea value={q.answer} onChange={(e) => setQuestions((current) => current.map((item) => item.id === q.id ? { ...item, answer: e.target.value } : item))} rows={2} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal" placeholder="Record the client's answer..." /></label>
+                      <button type="button" onClick={() => recordAnswer(q.id)} className="mt-3 text-xs font-bold text-[#087F83] underline">Save answer to conversation</button>
+                    </article>)}
+                    {!questions.length && <p className="rounded-xl bg-[#F4F8F9] p-4 text-sm text-slate-500">No questions were generated. Review the findings and add any questions you still need to ask.</p>}
+                  </div>
+                </section>
+
+                <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+                  <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#087F83]">05 / Keep the conversation connected</p><h2 className="mt-1 text-2xl font-black">Client replies</h2><p className="mt-1 text-sm text-slate-500">Record what the client says, then refresh the analysis with that reply.</p></div>
+                  <textarea value={clientReply} onChange={(e) => setClientReply(e.target.value)} rows={3} className="mt-4 w-full rounded-xl border border-slate-200 bg-[#FAFCFD] p-3 text-sm focus:border-[#19C6C2] focus:outline-none focus:ring-4 focus:ring-[#19C6C2]/10" placeholder="Paste or type the client's answer..." />
+                  <button type="button" onClick={recordReply} className="mt-3 rounded-xl bg-[#19C6C2] px-5 py-3 text-sm font-extrabold text-[#10213A] transition hover:bg-[#65E6DF]">Record reply and re-analyse</button>
+                  {replyLog.length > 0 && <div className="mt-4 space-y-2 rounded-xl bg-[#F4F8F9] p-4"><h3 className="text-sm font-bold">Conversation log</h3>{replyLog.map((reply, i) => <p key={i} className="text-sm leading-6 text-slate-700">{reply}</p>)}</div>}
+                </section>
+
+                <section id="brief" className="scroll-mt-24 rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+                  <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#087F83]">06 / Ready to shape</p><h2 className="mt-1 text-2xl font-black">Project brief workspace</h2><p className="mt-1 text-sm text-slate-500">Edit the summary and track deliverables before sharing.</p></div><span className="rounded-full bg-[#E6FAF8] px-3 py-1.5 text-xs font-bold text-[#087F83]">{completed.length} / {deliverables.length} done</span></div>
+                  <label className="mt-5 block text-xs font-bold uppercase tracking-wider text-slate-500">Editable project summary<textarea aria-label="Editable project summary" value={summary} onChange={(e) => setSummary(e.target.value)} rows={7} className="mt-2 w-full rounded-2xl border border-slate-200 bg-[#FAFCFD] p-4 text-sm font-normal leading-6 normal-case tracking-normal text-[#10213A] focus:border-[#19C6C2] focus:outline-none focus:ring-4 focus:ring-[#19C6C2]/10" /></label>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h3 className="text-lg font-black">Deliverables checklist</h3><span className="rounded-full bg-[#E6FAF8] px-3 py-2 text-xs font-bold text-[#087F83]">{progress}% complete</span></div>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#E8EEF0]"><div className="h-full rounded-full bg-[#19C6C2] transition-all" style={{ width: progress + "%" }} /></div>
+                  <div className="mt-4 space-y-2">{deliverables.map((item) => <label key={item} className="flex items-start gap-3 rounded-xl border border-[#E8EEF0] p-3 transition hover:border-[#A9E4E1]"><input type="checkbox" checked={completed.includes(item)} onChange={() => toggleDeliverable(item)} className="mt-1 h-4 w-4 accent-[#087F83]" /><span className={"text-sm leading-6 " + (completed.includes(item) ? "text-slate-400 line-through" : "text-slate-700")}>{item}</span></label>)}</div>
+                  <div className="mt-4 flex flex-col gap-2 sm:flex-row"><input value={newDeliverable} onChange={(e) => setNewDeliverable(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-slate-200 p-3 text-sm focus:border-[#19C6C2] focus:outline-none" placeholder="Add a deliverable..." /><button type="button" onClick={addDeliverable} className="rounded-xl border border-[#A9E4E1] bg-[#F0FBFA] px-4 py-3 text-sm font-bold text-[#087F83]">+ Add deliverable</button></div>
+                  <div className="mt-6 flex flex-wrap gap-3 border-t border-[#EDF1F2] pt-5"><button type="button" onClick={downloadTxt} className="rounded-xl border border-[#A9E4E1] bg-[#F0FBFA] px-5 py-3 text-sm font-bold text-[#087F83] transition hover:bg-[#DDF7F5]">Download TXT</button><button type="button" onClick={downloadPdf} className="rounded-xl bg-[#19C6C2] px-5 py-3 text-sm font-extrabold text-[#10213A] shadow-sm transition hover:bg-[#65E6DF]">Export project brief PDF →</button></div>
+                </section>
+
+                <section id="changes" className="scroll-mt-24 rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+                  <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#087F83]">07 / Keep decisions current</p><h2 className="mt-1 text-2xl font-black">Decision change detector</h2><p className="mt-1 text-sm text-slate-500">Compare the current request with a later full client message.</p></div>
+                  <textarea value={updateMessage} onChange={(e) => { setUpdateMessage(e.target.value); setChangeReport(null); }} rows={4} className="mt-4 w-full rounded-xl border border-slate-200 bg-[#FAFCFD] p-3 text-sm focus:border-[#19C6C2] focus:outline-none" placeholder="Paste the updated full client message..." />
+                  <div className="mt-3 flex flex-wrap gap-3"><button type="button" onClick={compareUpdate} className="rounded-xl border border-[#A9E4E1] bg-[#F0FBFA] px-5 py-3 text-sm font-bold text-[#087F83]">Compare changes</button>{changeReport && <button type="button" onClick={acceptUpdate} className="rounded-xl bg-[#19C6C2] px-5 py-3 text-sm font-extrabold text-[#10213A]">Accept update and refresh brief</button>}</div>
+                  {changeReport && <div className="mt-5 grid gap-3 md:grid-cols-3"><div className="rounded-xl bg-[#EAF6EF] p-4"><h3 className="text-sm font-bold text-[#216B4C]">Added · {changeReport.added.length}</h3>{changeReport.added.map((s, i) => <p key={i} className="mt-2 text-xs leading-5 text-[#216B4C]">+ {s}</p>)}</div><div className="rounded-xl bg-[#FFF0E9] p-4"><h3 className="text-sm font-bold text-[#A65332]">Removed · {changeReport.removed.length}</h3>{changeReport.removed.map((s, i) => <p key={i} className="mt-2 text-xs leading-5 text-[#A65332]">− {s}</p>)}</div><div className="rounded-xl bg-[#EDF1FA] p-4"><h3 className="text-sm font-bold text-[#3F568B]">Unchanged · {changeReport.unchanged.length}</h3>{changeReport.unchanged.map((s, i) => <p key={i} className="mt-2 text-xs leading-5 text-[#3F568B]">= {s}</p>)}</div></div>}
+                  {previousMessage && <details className="mt-4 rounded-xl bg-[#F4F8F9] p-4"><summary className="cursor-pointer text-sm font-bold">View previous accepted message</summary><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-600">{previousMessage}</p></details>}
+                </section>
+              </div>
+            )}
+
+            <section className="mt-6 rounded-2xl border border-[#F0D9C8] bg-[#FFF7F0] p-5 text-sm leading-6 text-[#74452F]">
+              <h2 className="font-bold">Accuracy and privacy</h2>
+              <p className="mt-2">This version uses rule-based pattern matching, not an LLM. It may miss unusual wording. Confirmed items require an exact supporting quote, but a person must still verify the meaning with the client. Replies and edits are held in the active page session and are not saved to an account or database.</p>
+            </section>
+            <footer className="mt-8 border-t border-[#DCE9EC] py-6 text-xs text-slate-500">BriefReady · Don&apos;t guess. Ask before you build.</footer>
+          </div>
+        </div>
       </div>
     </main>
   );
