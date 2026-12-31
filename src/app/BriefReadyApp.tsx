@@ -92,73 +92,94 @@ function buildAnalysis(source: string): { findings: Finding[]; questions: Questi
     questions.push({ id: makeId(), question, impact, reason, answer: "" });
   }
 
-  // Explicit requests are treated as confirmed only when their exact sentence is retained as evidence.
-  const requestPattern = /\b(i need|we need|i want|we want|would like|please include|please add|please create|please build|must have|should include|include|add|create|build|provide|develop|make a|make an|website|web site|app|application|page|section|form|booking|checkout|payment|portfolio|gallery|login|dashboard|search|filter|contact)\b/i;
-  for (const sentence of sentences) {
-    if (requestPattern.test(sentence) && !/\b(asap|as soon as possible|soon|quickly|affordable|cheap|modern|professional|simple|user-friendly)\b/i.test(sentence)) {
-      addFinding({
-        category: "Confirmed",
-        text: sentence,
-        explanation: "This sentence contains an explicit request. Check that the quote accurately represents the client's intended scope.",
-        evidence: sentence,
-      });
-      deliverables.push("Plan and deliver: " + sentence);
+  // Extract explicit deliverables even when the same sentence also contains vague wording.
+  const requirementRules: Array<{ pattern: RegExp; label: string; explanation: string }> = [
+    { pattern: /\b(?:website|web site)\b/i, label: "Website", explanation: "The client explicitly requests a website." },
+    { pattern: /\b(?:online store|e-?commerce|sell products online|order products online|people should be able to order|customers can order|place orders online)\b/i, label: "Online ordering capability", explanation: "The client explicitly says visitors should be able to place orders online. The exact order and payment journey still needs clarification." },
+    { pattern: /\b(?:about page|about us page)\b/i, label: "About page", explanation: "The client explicitly requests an About page." },
+    { pattern: /\b(?:portfolio|portfolio showcase)\b/i, label: "Portfolio showcase", explanation: "The client explicitly requests a portfolio showcase." },
+    { pattern: /\b(?:contact form)\b/i, label: "Contact form", explanation: "The client explicitly requests a contact form." },
+    { pattern: /\b(?:gallery|photo gallery|image gallery)\b/i, label: "Gallery", explanation: "The client explicitly requests a gallery." },
+    { pattern: /\b(?:booking form|appointment booking|booking system|reservation system)\b/i, label: "Booking feature", explanation: "The client explicitly requests a booking feature." },
+    { pattern: /\b(?:login|sign in|user account|accounts)\b/i, label: "User authentication", explanation: "The client explicitly mentions user access or accounts." },
+    { pattern: /\b(?:dashboard)\b/i, label: "Dashboard", explanation: "The client explicitly requests a dashboard." },
+    { pattern: /\b(?:search|filter|sorting)\b/i, label: "Search or filtering", explanation: "The client explicitly mentions a discovery or filtering feature." },
+    { pattern: /\b(?:mobile app|ios app|android app)\b/i, label: "Mobile application", explanation: "The client explicitly requests a mobile application." },
+  ];
+
+  for (const rule of requirementRules) {
+    const evidence = sentences.find((sentence) => rule.pattern.test(sentence));
+    if (evidence) {
+      addFinding({ category: "Confirmed", text: rule.label, explanation: rule.explanation, evidence });
+      deliverables.push(rule.label);
     }
   }
 
-  // Highlight vague wording while preserving the exact sentence as evidence.
+  // Preserve explicit actionable requests not covered by the named feature rules.
+  const explicitAction = /\b(?:please include|please add|please create|please build|must have|should include|i need|we need|i want|we want|would like)\b/i;
   for (const sentence of sentences) {
-    for (const term of Object.keys(vagueTerms)) {
-      if (sentence.toLowerCase().includes(term)) {
+    if (explicitAction.test(sentence) && !/\b(?:modern|professional|simple|user-friendly|attractive|affordable|cheap|asap|soon|quickly)\b/i.test(sentence)) {
+      const meaningful = sentence.replace(/^(?:hi[,! ]*)/i, "").trim();
+      if (meaningful.length > 12 && !requirementRules.some((rule) => rule.pattern.test(sentence))) {
         addFinding({
-          category: "Unclear",
-          text: term,
-          explanation: vagueTerms[term],
+          category: "Confirmed",
+          text: meaningful,
+          explanation: "The client directly requested this item. Keep the original wording as evidence and confirm any details that remain unspecified.",
           evidence: sentence,
         });
-        const high = /asap|soon|quickly|affordable|cheap/.test(term);
-        addQuestion(
-          term === "asap" || term === "soon" || term === "quickly"
-            ? "What exact delivery date and milestones do you expect?"
-            : term === "affordable" || term === "cheap"
-              ? "What is the expected budget or budget range?"
-              : "What exactly do you mean by '" + term + "'? Can you share an example?",
-          high ? "High" : "Medium",
-          high ? "This decision affects the project plan, cost, or delivery schedule." : "Clarifying this wording reduces the risk of building the wrong result."
-        );
+        deliverables.push(meaningful);
       }
     }
   }
 
-  const lower = source.toLowerCase();
+  // Whole-word matching avoids accidental matches inside unrelated words.
+  for (const [term, explanation] of Object.entries(vagueTerms)) {
+    const matcher = new RegExp("\\b" + term + "\\b", "i");
+    const evidence = sentences.find((sentence) => matcher.test(sentence));
+    if (!evidence) continue;
+    addFinding({ category: "Unclear", text: term, explanation, evidence });
+
+    const isDeadline = /^(asap|soon|quickly|fast)$/i.test(term);
+    const isBudget = /^(affordable|cheap)$/i.test(term);
+    addQuestion(
+      isDeadline ? "What exact delivery date and milestones do you expect?"
+        : isBudget ? "What is the expected budget or budget range?"
+        : "What exactly do you mean by '" + term + "'? Can you share an example?",
+      isDeadline || isBudget ? "High" : "Medium",
+      isDeadline ? "A specific date is needed to plan delivery and decide what can fit in scope."
+        : isBudget ? "A numeric budget or range is needed to prioritise a realistic scope."
+        : "A concrete example or acceptance criterion will reduce interpretation risk."
+    );
+  }
+
   const missingChecks = [
     {
       key: "Deadline",
-      present: /\b(by|before|on)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week|january|february|march|april|may|june|july|august|september|october|november|december|\d{1,2}[/-]\d{1,2}|\d{4}-\d{2}-\d{2})\b|\b(deadline|due date)\b/i.test(source),
+      present: /\b(?:by|before|on)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week|january|february|march|april|may|june|july|august|september|october|november|december|\d{1,2}[/-]\d{1,2}|\d{4}-\d{2}-\d{2})\b|\b(?:deadline|due date)\b/i.test(source),
       question: "What exact delivery date and milestones do you expect?",
       reason: "The timeline affects scope and delivery planning.",
     },
     {
       key: "Budget",
-      present: /\b(budget|cost|price|fee|₹|rs\.?|inr|\$|€|£)\s*[:\-]?\s*(\d|[a-z])/i.test(source) && !/\b(affordable|cheap|not sure|undecided|not decided)\b/i.test(source),
+      present: /\b(?:₹|rs\.?|inr|\$|€|£)\s*\d|\b(?:budget|cost|price|fee)\s*(?:is|of|:|=)?\s*(?:₹|rs\.?|inr|\$|€|£)?\s*\d/i.test(source),
       question: "What is the expected budget or budget range?",
       reason: "Budget helps determine a realistic scope and priorities.",
     },
     {
       key: "Target audience",
-      present: /\b(for|targeting|target audience|customers|users|visitors|clients|students|parents|businesses|photographers|patients)\b/i.test(source),
+      present: /\b(?:target audience|targeting|for customers|for users|for visitors|for students|for parents|for businesses|for photographers|for patients|audience is|users are|customers are)\b/i.test(source),
       question: "Who is the main audience, and what should they be able to do?",
       reason: "Audience needs influence content, design, and functionality.",
     },
     {
       key: "Content and assets",
-      present: /\b(we will provide|i will provide|client will provide|photos|images|copy|content|text|logo|brand guide|assets)\b/i.test(source),
+      present: /\b(?:we will provide|i will provide|client will provide|provided by us|provided by client|photos|images|copy|content|text|logo|brand guide|assets)\b/i.test(source),
       question: "Who will provide the text, images, logo, and other project assets?",
       reason: "Content ownership affects schedule and deliverables.",
     },
     {
       key: "Platform and devices",
-      present: /\b(mobile|desktop|tablet|ios|android|browser|responsive|web app|website|web site)\b/i.test(source),
+      present: /\b(?:mobile|desktop|tablet|ios|android|browser|responsive|web app|website|web site)\b/i.test(source),
       question: "Which platforms and devices must the result support?",
       reason: "Platform requirements can change the implementation effort.",
     },
@@ -169,37 +190,29 @@ function buildAnalysis(source: string): { findings: Finding[]; questions: Questi
       addFinding({
         category: "Missing",
         text: item.key,
-        explanation: "The client message does not provide this decision. Do not assume an answer.",
+        explanation: "This decision is not stated clearly in the client message. Do not assume an answer.",
         evidence: "",
       });
       addQuestion(item.question, item.key === "Deadline" || item.key === "Budget" ? "High" : "Medium", item.reason);
     }
   }
 
-  // Ordering, payments, booking, and authentication can substantially change scope.
-  if (/\b(order|ordering|checkout|payment|pay online|book|booking|appointment|reservation)\b/i.test(source) &&
-      !/\b(by phone|phone call|cash on delivery|online payment|card payment|payment gateway|order request form|request form)\b/i.test(source)) {
+  // Ordering intent is confirmed separately; the exact checkout/payment journey remains unclear.
+  if (/\b(?:order|ordering|checkout|payment|pay online|book|booking|appointment|reservation)\b/i.test(source) &&
+      !/\b(?:by phone|phone call|cash on delivery|online payment|card payment|payment gateway|order request form|request form)\b/i.test(source)) {
+    const evidence = sentences.find((sentence) => /\b(?:order|ordering|checkout|payment|pay online|book|booking|appointment|reservation)\b/i.test(sentence)) || "";
     addFinding({
       category: "Unclear",
       text: "Transaction or booking flow",
-      explanation: "The request mentions an order, payment, or booking, but the exact customer journey is not specified.",
-      evidence: sentences.find((s) => /\b(order|ordering|checkout|payment|pay online|book|booking|appointment|reservation)\b/i.test(s)) || "",
+      explanation: "The client mentions ordering or booking, but has not specified the steps, payment method, fulfilment, or confirmation process.",
+      evidence,
     });
-    addQuestion("How should the order, payment, or booking process work from start to finish?", "High", "This answer can significantly change functionality, cost, and scope.");
+    addQuestion("How should the order, payment, and fulfilment process work from start to finish?", "High", "The customer journey can substantially change functionality, cost, and scope.");
   }
 
-  const ranked = questions.sort((a, b) => {
-    if (a.impact === b.impact) return 0;
-    return a.impact === "High" ? -1 : 1;
-  });
-
-  return {
-    findings,
-    questions: ranked,
-    deliverables: unique(deliverables),
-  };
+  const ranked = questions.sort((a, b) => a.impact === b.impact ? 0 : a.impact === "High" ? -1 : 1);
+  return { findings, questions: ranked, deliverables: unique(deliverables) };
 }
-
 function compareMessages(oldText: string, newText: string): ChangeReport {
   const oldParts = unique(splitSentences(oldText).map((s) => s.toLowerCase()));
   const newParts = unique(splitSentences(newText).map((s) => s.toLowerCase()));
