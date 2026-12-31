@@ -425,32 +425,32 @@ export default function Home() {
   const progress = deliverables.length ? Math.round((completed.length / deliverables.length) * 100) : 0;
 
   return (
-    <main className="min-h-screen bg-[#F7F5EF] text-[#172036]">
-      <header className="border-b border-[#E8E5DC] bg-white/80">
+    <main className="min-h-screen bg-[#F2F7F8] text-[#10213A]">
+      <header className="border-b border-[#DCE9EC] bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <div>
-            <p className="text-xl font-black">BriefReady<span className="text-blue-700">.</span></p>
+            <p className="text-xl font-black tracking-tight text-[#10213A]">BriefReady<span className="text-[#19C6C2]">.</span></p>
             <p className="text-xs text-slate-500">Clear project briefs before work begins</p>
           </div>
-          <a className="text-sm font-semibold text-blue-700 underline" href="https://github.com/Kaveri08-dev/BriefReady">Source code</a>
+          <a className="text-sm font-semibold text-[#087F83] underline" href="https://github.com/Kaveri08-dev/BriefReady">Source code</a>
         </div>
       </header>
 
       <div className="mx-auto max-w-6xl px-5 py-10">
-        <section className="mb-8">
-          <p className="text-xs font-bold uppercase tracking-[.2em] text-blue-700">Client request workspace</p>
-          <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Don&apos;t guess what your client means.</h1>
-          <p className="mt-4 max-w-3xl leading-7 text-slate-600">Separate what the client actually said from unclear wording and missing decisions. Keep the evidence visible, record replies, compare updates, and prepare an editable brief.</p>
+        <section className="relative mb-8 overflow-hidden rounded-[2rem] bg-[#101C3A] px-6 py-9 text-white shadow-xl shadow-[#10213A]/10 sm:px-9 sm:py-12">
+          <p className="text-xs font-bold uppercase tracking-[.24em] text-[#65E6DF]">CLIENT REQUEST WORKSPACE · PROJECT CLARITY</p>
+          <h1 className="mt-3 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl">Turn vague requests into <span className="text-[#65E6DF]">clear projects.</span></h1>
+          <p className="mt-4 max-w-3xl leading-7 text-[#D2DCEB]">Separate what the client actually said from unclear wording and missing decisions. Keep the evidence visible, record replies, compare updates, and prepare an editable brief.</p>
         </section>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
           <label htmlFor="client-message" className="block text-lg font-bold">1. Original client message</label>
           <p className="mb-3 mt-1 text-sm text-slate-500">Paste the complete request. The original wording is kept visible for evidence checking.</p>
           <textarea id="client-message" value={message} onChange={(e) => { setMessage(e.target.value); setAnalyzed(false); }} rows={7} className="w-full rounded-xl border border-slate-300 p-4 leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" placeholder="Paste the client's full message here..." />
           <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" onClick={() => { setMessage(sampleMessage); setAnalyzed(false); }} className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-800">Try sample message</button>
+            <button type="button" onClick={() => { setMessage(sampleMessage); setAnalyzed(false); }} className="rounded-xl border border-[#BCEDEA] bg-[#E6FAF8] px-4 py-3 text-sm font-bold text-[#087F83] transition hover:bg-[#D3F5F2]">Try sample message</button>
             <button type="button" onClick={() => { setMessage(""); setReplyLog([]); setAnalyzed(false); setNotice(""); }} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold">Clear</button>
-            <button type="button" onClick={() => analyze()} className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">Analyse request</button>
+            <button type="button" onClick={() => analyze()} className="rounded-xl bg-[#19C6C2] px-6 py-3 text-sm font-extrabold text-[#10213A] shadow-lg shadow-[#19C6C2]/20 transition hover:bg-[#65E6DF]">Analyse request</button>
           </div>
           <p className="mt-4 text-xs leading-5 text-slate-500">This version uses transparent rule-based analysis, not an AI model. It may miss unusual wording. A quote is evidence of what was said, not proof that the meaning is fully understood.</p>
         </section>
@@ -465,8 +465,8 @@ export default function Home() {
               <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5"><p className="text-sm font-semibold text-rose-900">Missing</p><p className="mt-2 text-3xl font-black text-rose-800">{missingCount}</p></div>
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-blue-700">Review and edit</p><h2 className="mt-1 text-2xl font-black">Evidence-checked findings</h2></div><button type="button" onClick={addFinding} className="rounded-lg border border-blue-200 px-4 py-2 text-sm font-bold text-blue-800">+ Add finding</button></div>
+            <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-[#087F83]">Review and edit</p><h2 className="mt-1 text-2xl font-black">Evidence-checked findings</h2></div><button type="button" onClick={addFinding} className="rounded-lg border border-[#A9E4E1] bg-[#F0FBFA] px-4 py-2 text-sm font-bold text-[#087F83]">+ Add finding</button></div>
               <p className="mt-2 text-sm text-slate-500">Change a finding's category, wording, explanation, or evidence. A finding cannot remain Confirmed unless its evidence is an exact quote in the original message or recorded replies.</p>
               <div className="mt-5 space-y-4">
                 {findings.map((f) => {
@@ -500,19 +500,19 @@ export default function Home() {
               </div>
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Client conversation</p><h2 className="mt-1 text-2xl font-black">Record client answers</h2>
+            <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#087F83]">Client conversation</p><h2 className="mt-1 text-2xl font-black">Record client answers</h2>
               <p className="mt-2 text-sm text-slate-500">Enter a reply from the client. It is kept in this active browser session and included when the findings are refreshed.</p>
               <textarea value={clientReply} onChange={(e) => setClientReply(e.target.value)} rows={3} className="mt-4 w-full rounded-xl border border-slate-300 p-3" placeholder="Paste or type the client's answer..." />
               <button type="button" onClick={recordReply} className="mt-3 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">Record client reply and re-analyse</button>
               {replyLog.length > 0 && <div className="mt-4 rounded-xl bg-slate-50 p-4"><h3 className="font-bold">Recorded conversation</h3>{replyLog.map((reply, i) => <p key={i} className="mt-2 text-sm leading-6 text-slate-700">{reply}</p>)}</div>}
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Decision Change Detector</p><h2 className="mt-1 text-2xl font-black">Compare a later client message</h2>
+            <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#087F83]">Decision Change Detector</p><h2 className="mt-1 text-2xl font-black">Compare a later client message</h2>
               <p className="mt-2 text-sm text-slate-500">Paste the complete updated message. BriefReady compares its sentences with the current version and shows what was added, removed, or unchanged before you accept it.</p>
               <textarea value={updateMessage} onChange={(e) => { setUpdateMessage(e.target.value); setChangeReport(null); }} rows={5} className="mt-4 w-full rounded-xl border border-slate-300 p-3" placeholder="Paste the updated full client message here..." />
-              <div className="mt-3 flex flex-wrap gap-3"><button type="button" onClick={compareUpdate} className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-800">Compare changes</button>{changeReport && <button type="button" onClick={acceptUpdate} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">Accept update and refresh brief</button>}</div>
+              <div className="mt-3 flex flex-wrap gap-3"><button type="button" onClick={compareUpdate} className="rounded-xl border border-[#A9E4E1] bg-[#F0FBFA] px-5 py-3 text-sm font-bold text-[#087F83] transition hover:bg-[#DDF7F5]">Compare changes</button>{changeReport && <button type="button" onClick={acceptUpdate} className="rounded-xl bg-[#19C6C2] px-5 py-3 text-sm font-extrabold text-[#10213A] shadow-sm transition hover:bg-[#65E6DF]">Accept update and refresh brief</button>}</div>
               {changeReport && <div className="mt-5 grid gap-3 md:grid-cols-3">
                 <div className="rounded-xl bg-green-50 p-4"><h3 className="font-bold text-green-900">Added ({changeReport.added.length})</h3>{changeReport.added.map((s, i) => <p key={i} className="mt-2 text-sm text-green-900">+ {s}</p>)}{!changeReport.added.length && <p className="mt-2 text-sm text-slate-500">None</p>}</div>
                 <div className="rounded-xl bg-rose-50 p-4"><h3 className="font-bold text-rose-900">Removed ({changeReport.removed.length})</h3>{changeReport.removed.map((s, i) => <p key={i} className="mt-2 text-sm text-rose-900">− {s}</p>)}{!changeReport.removed.length && <p className="mt-2 text-sm text-slate-500">None</p>}</div>
@@ -521,8 +521,8 @@ export default function Home() {
               {previousMessage && <details className="mt-4 rounded-xl bg-slate-50 p-4"><summary className="cursor-pointer font-semibold">View previous accepted message</summary><p className="mt-3 whitespace-pre-wrap text-sm text-slate-600">{previousMessage}</p></details>}
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Impact-based ranking</p><h2 className="mt-1 text-2xl font-black">Questions to ask the client</h2>
+            <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#087F83]">Impact-based ranking</p><h2 className="mt-1 text-2xl font-black">Questions to ask the client</h2>
               <p className="mt-2 text-sm text-slate-500">High-impact questions appear first. Add the client's answer to keep a record.</p>
               <div className="mt-5 space-y-4">
                 {questions.map((q) => <article key={q.id} className="rounded-xl border border-slate-200 p-4">
@@ -536,14 +536,14 @@ export default function Home() {
               </div>
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Editable project brief</p><h2 className="mt-1 text-2xl font-black">Project summary</h2>
+            <section className="rounded-3xl border border-[#DCE9EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,28,58,0.045)] sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#087F83]">Editable project brief</p><h2 className="mt-1 text-2xl font-black">Project summary</h2>
               <textarea aria-label="Editable project summary" value={summary} onChange={(e) => setSummary(e.target.value)} rows={7} className="mt-4 w-full rounded-xl border border-slate-300 p-4 leading-6" />
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h3 className="text-xl font-black">Deliverables checklist</h3><span className="rounded-full bg-blue-50 px-3 py-2 text-sm font-bold text-blue-800">{completed.length}/{deliverables.length} complete · {progress}%</span></div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-blue-700 transition-all" style={{ width: progress + "%" }} /></div>
               <div className="mt-4 space-y-2">{deliverables.map((item) => <label key={item} className="flex items-center gap-3 rounded-lg border border-slate-100 p-3"><input type="checkbox" checked={completed.includes(item)} onChange={() => toggleDeliverable(item)} className="h-4 w-4" /><span className={completed.includes(item) ? "text-slate-400 line-through" : "text-slate-800"}>{item}</span></label>)}</div>
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row"><input value={newDeliverable} onChange={(e) => setNewDeliverable(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 p-3" placeholder="Add a deliverable..." /><button type="button" onClick={addDeliverable} className="rounded-lg border border-blue-200 px-4 py-3 text-sm font-bold text-blue-800">Add deliverable</button></div>
-              <div className="mt-6 flex flex-wrap gap-3"><button type="button" onClick={downloadTxt} className="rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-800">Download TXT</button><button type="button" onClick={downloadPdf} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">Export PDF</button></div>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row"><input value={newDeliverable} onChange={(e) => setNewDeliverable(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 p-3" placeholder="Add a deliverable..." /><button type="button" onClick={addDeliverable} className="rounded-lg border border-[#A9E4E1] bg-[#F0FBFA] px-4 py-3 text-sm font-bold text-[#087F83]">Add deliverable</button></div>
+              <div className="mt-6 flex flex-wrap gap-3"><button type="button" onClick={downloadTxt} className="rounded-xl border border-[#A9E4E1] bg-[#F0FBFA] px-5 py-3 text-sm font-bold text-[#087F83] transition hover:bg-[#DDF7F5]">Download TXT</button><button type="button" onClick={downloadPdf} className="rounded-xl bg-[#19C6C2] px-5 py-3 text-sm font-extrabold text-[#10213A] shadow-sm transition hover:bg-[#65E6DF]">Export PDF</button></div>
             </section>
 
             <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
@@ -552,7 +552,7 @@ export default function Home() {
             </section>
           </div>
         )}
-        <footer className="mt-12 border-t border-slate-200 pt-6 text-sm text-slate-500">BriefReady · Don&apos;t guess. Ask before you build.</footer>
+        <footer className="mt-12 border-t border-[#DCE9EC] pt-6 text-sm text-slate-500">BriefReady · Don&apos;t guess. Ask before you build.</footer>
       </div>
     </main>
   );
