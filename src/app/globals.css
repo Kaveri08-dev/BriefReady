@@ -66,3 +66,78 @@ main header a[href="#client-request"]:hover { background: #4D6682; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* BriefReady soft, sweet and professional visual system */
+:root {
+  --background: #FFF9F7;
+  --foreground: #302A35;
+  --studio-ink: #302A35;
+  --studio-navy: #493743;
+  --studio-blue: #A96F78;
+  --studio-blue-dark: #915B65;
+  --studio-mint: #E3EEE7;
+  --studio-amber: #F8E9E7;
+  --studio-border: #F0E3E0;
+}
+body { background: #FFF9F7; color: #302A35; }
+::selection { background: #F2DAD8; color: #493743; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline-color: rgba(169,111,120,.34);
+}
+main aside { background: #493743; box-shadow: 5px 0 24px rgba(73,55,67,.09); }
+main aside nav button:hover { background: rgba(255,255,255,.12); transform: translateX(2px); }
+main header { border-color: #F0E3E0; background: rgba(255,251,249,.95); }
+main header button { background: #A96F78; }
+main header button:hover { background: #915B65; }
+#overview {
+  background: linear-gradient(125deg,#493743 0%,#815C6A 54%,#B77F87 100%);
+  border: 1px solid rgba(255,255,255,.25);
+  box-shadow: 0 16px 42px rgba(109,73,86,.15);
+}
+#overview a[href="#client-request"] { background: #FFF9F7; color: #493743; }
+#overview a[href="#client-request"]:hover { background: #F8E9E7; }
+#client-request, #saved-analyses, #analysis-results > section, #analysis-results > div {
+  border-color: #F0E3E0;
+  box-shadow: 0 5px 22px rgba(73,55,67,.045);
+}
+#client-request, #saved-analyses, #analysis-results section { scroll-margin-top: 90px; }
+#client-request textarea, #analysis-results textarea, #analysis-results input:not([type="checkbox"]), #analysis-results select {
+  border-color: #E8D8D5; background: #FFFEFD; color: #302A35;
+}
+#client-request textarea:focus, #analysis-results textarea:focus, #analysis-results input:focus, #analysis-results select:focus {
+  border-color: #C38E95; box-shadow: 0 0 0 3px rgba(169,111,120,.12);
+}
+#analysis-results article { transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+#analysis-results article:hover { border-color: #E3C8C7; box-shadow: 0 6px 18px rgba(73,55,67,.06); }
+#saved-analyses article { border-color: #F0E3E0; background: #FFFEFD; }
+#saved-analyses article:hover { border-color: #E3C8C7; box-shadow: 0 6px 18px rgba(73,55,67,.06); transform: translateY(-1px); }
+main[data-workspace] #overview, main[data-workspace] #client-request,
+main[data-workspace] #saved-analyses, main[data-workspace] #analysis-results,
+main[data-workspace] #product-status, main[data-workspace] footer { display: none; }
+main[data-workspace="home"] #overview,
+main[data-workspace="home"] #saved-analyses,
+main[data-workspace="home"] #product-status,
+main[data-workspace="home"] footer { display: block; }
+main[data-workspace="analysis"] #client-request,
+main[data-workspace="analysis"] #analysis-results { display: block; }
+main[data-workspace="analysis"] #analysis-results > section:nth-of-type(1),
+main[data-workspace="analysis"] #analysis-results > section:nth-of-type(2) { display: block; }
+main[data-workspace="clarification"] #analysis-results { display: block; }
+main[data-workspace="clarification"] #analysis-results > section:nth-of-type(3),
+main[data-workspace="clarification"] #analysis-results > section:nth-of-type(4),
+main[data-workspace="clarification"] #analysis-results > section:nth-of-type(5) { display: block; }
+main[data-workspace="brief"] #analysis-results { display: block; }
+main[data-workspace="brief"] #analysis-results > section:nth-of-type(6) { display: block; }
+main[data-workspace="changes"] #analysis-results { display: block; }
+main[data-workspace="changes"] #analysis-results > section:nth-of-type(7) { display: block; }
+#analysis-results > section { display: none; }
+main[data-workspace="analysis"] #analysis-results > div:first-child { display: flex; }
+main[data-workspace="clarification"] #analysis-results > div:first-child,
+main[data-workspace="brief"] #analysis-results > div:first-child,
+main[data-workspace="changes"] #analysis-results > div:first-child { display: none; }
+@media (max-width: 1023px) { main aside { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
