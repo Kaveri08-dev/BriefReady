@@ -275,6 +275,7 @@ export default function Home() {
     setReplyLog(item.replyLog);
     setPreviousMessage(item.previousMessage);
     setAnalyzed(true);
+    setWorkspace("analysis");
     setNotice("Saved analysis opened. You can continue editing it.");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
