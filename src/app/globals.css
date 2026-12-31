@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f6fc;
-  --foreground: #26233d;
-  --studio-ink: #26233d;
-  --studio-lavender: #7564b5;
-  --studio-mint: #a8ddd0;
-  --studio-peach: #f0b79c;
+  --background: #f7f5fb;
+  --foreground: #302b46;
+  --studio-ink: #302b46;
+  --studio-lavender: #7564a8;
+  --studio-lavender-soft: #eee9f8;
+  --studio-mint: #bfe8dc;
+  --studio-peach: #f4c4ad;
   --studio-border: #e9e5f1;
 }
 
@@ -19,64 +20,45 @@
 
 html { scroll-behavior: smooth; }
 body {
-  background: #f7f6fc;
-  color: #26233d;
+  background: #f7f5fb;
+  color: #302b46;
   font-family: Arial, Helvetica, sans-serif;
 }
-::selection { background: #e2daf5; color: #26233d; }
+::selection { background: #e5def4; color: #302b46; }
 button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
-button, a {
-  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
-}
+button, a { transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 3px solid rgba(117,100,181,.28);
+  outline: 3px solid rgba(117,100,168,.28);
   outline-offset: 2px;
 }
 main.min-h-screen > div { min-height: 100vh; }
 main aside {
-  background: #292541;
-  box-shadow: none;
+  background: #302b46;
+  box-shadow: 5px 0 24px rgba(48,43,70,.07);
 }
 main aside nav a { border: 1px solid transparent; font-size: 13px; }
-main aside nav a:hover { background: rgba(255,255,255,.09); }
-main header {
-  border-color: #e9e5f1;
-  background: rgba(255,255,255,.94);
-}
-main header a[href="#client-request"] {
-  background: #7564b5;
-  color: #fff;
-  box-shadow: 0 3px 10px rgba(117,100,181,.14);
-}
-main header a[href="#client-request"]:hover { background: #62519f; }
-#overview {
-  border: 1px solid #e7e0f3;
-  border-radius: 1.5rem;
-  box-shadow: 0 5px 20px rgba(38,35,61,.045);
-}
-#overview a[href="#client-request"] {
-  background: #7564b5;
-  color: #fff;
-  box-shadow: 0 3px 10px rgba(117,100,181,.14);
-}
-#overview a[href="#client-request"]:hover { background: #62519f; }
+main aside nav a:hover { background: rgba(255,255,255,.10); transform: translateX(2px); }
+main header { border-color: #e9e5f1; background: rgba(255,255,255,.94); }
+main header a[href="#client-request"] { background: #7564a8; color: #fff; box-shadow: 0 4px 12px rgba(117,100,168,.16); }
+main header a[href="#client-request"]:hover { background: #62518f; }
+#overview { border: 1px solid rgba(255,255,255,.35); border-radius: 1.5rem; }
+#overview a[href="#client-request"] { background: #bfe8dc; color: #302b46; box-shadow: 0 5px 14px rgba(25,40,38,.10); }
+#overview a[href="#client-request"]:hover { background: #fff; }
 #client-request, #saved-analyses, #analysis-results > section, #analysis-results > div {
   border-color: #e9e5f1;
-  box-shadow: 0 3px 14px rgba(38,35,61,.035);
+  box-shadow: 0 4px 18px rgba(48,43,70,.04);
 }
 #client-request, #saved-analyses, #analysis-results section { scroll-margin-top: 90px; }
 #client-request textarea, #analysis-results textarea, #analysis-results input:not([type="checkbox"]), #analysis-results select {
-  border-color: #e3deed;
-  background: #fff;
+  border-color: #e3deed; background: #fff;
 }
 #client-request textarea:focus, #analysis-results textarea:focus, #analysis-results input:focus, #analysis-results select:focus {
-  border-color: #b8a6db;
-  box-shadow: 0 0 0 3px rgba(117,100,181,.09);
+  border-color: #b8a6db; box-shadow: 0 0 0 3px rgba(117,100,168,.10);
 }
-#analysis-results article { transition: border-color .16s ease, box-shadow .16s ease; }
-#analysis-results article:hover { border-color: #d8d0e9; box-shadow: 0 4px 14px rgba(38,35,61,.045); }
+#analysis-results article { transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+#analysis-results article:hover { border-color: #d8d0e9; box-shadow: 0 5px 16px rgba(48,43,70,.05); }
 #saved-analyses article { border-color: #e9e5f1; background: #fff; }
-#saved-analyses article:hover { border-color: #d8d0e9; box-shadow: 0 5px 16px rgba(38,35,61,.06); }
+#saved-analyses article:hover { border-color: #d8d0e9; box-shadow: 0 5px 16px rgba(48,43,70,.06); transform: translateY(-1px); }
 #analysis-results button:not([class*="border"]) { box-shadow: none; }
 @media (max-width: 1023px) { main aside { display: none; } }
 @media (prefers-reduced-motion: reduce) {
