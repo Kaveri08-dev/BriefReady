@@ -658,6 +658,63 @@ export default function Home() {
               </div>
             </section>
 
+            <section id="landing-story" className="mt-7 space-y-7">
+              <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+                <div className="max-w-2xl">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#7654E8]">A calmer way to scope projects</p>
+                  <h2 className="mt-2 text-2xl font-black tracking-tight text-[#241D31] sm:text-3xl">Clarity at every step.</h2>
+                  <p className="mt-2 text-sm leading-6 text-[#777184]">BriefReady helps turn a client's first message into decisions your team can review before work begins.</p>
+                </div>
+                <button type="button" onClick={() => setWorkspace("analysis")} className="rounded-xl border border-[#ded5ff] bg-white px-4 py-2.5 text-xs font-extrabold text-[#5D3ACB] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f8f5ff]">Explore the workspace <span aria-hidden="true">→</span></button>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                <article className="landing-feature-card rounded-2xl border border-[#E8E2F1] bg-white p-5">
+                  <span className="landing-feature-icon landing-feature-icon--violet" aria-hidden="true">✦</span>
+                  <p className="mt-4 text-sm font-extrabold text-[#241D31]">Separate facts from assumptions</p>
+                  <p className="mt-2 text-xs leading-6 text-[#777184]">Keep explicit requirements visible while highlighting wording that needs a closer look.</p>
+                </article>
+                <article className="landing-feature-card rounded-2xl border border-[#E8E2F1] bg-white p-5">
+                  <span className="landing-feature-icon landing-feature-icon--coral" aria-hidden="true">↗</span>
+                  <p className="mt-4 text-sm font-extrabold text-[#241D31]">Ask better questions</p>
+                  <p className="mt-2 text-xs leading-6 text-[#777184]">Organise missing decisions into prioritised clarification questions and record client replies.</p>
+                </article>
+                <article className="landing-feature-card rounded-2xl border border-[#E8E2F1] bg-white p-5">
+                  <span className="landing-feature-icon landing-feature-icon--mint" aria-hidden="true">▤</span>
+                  <p className="mt-4 text-sm font-extrabold text-[#241D31]">Create a usable project brief</p>
+                  <p className="mt-2 text-xs leading-6 text-[#777184]">Bring agreed decisions and deliverables together in an editable brief you can export.</p>
+                </article>
+              </div>
+
+              <div className="landing-process rounded-3xl border border-[#e5def3] p-5 sm:p-7">
+                <div className="max-w-xl">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#7654E8]">The BriefReady flow</p>
+                  <h2 className="mt-2 text-xl font-black tracking-tight text-[#241D31] sm:text-2xl">From first message to shared understanding.</h2>
+                </div>
+                <div className="mt-6 grid gap-5 sm:grid-cols-3">
+                  <div className="flex gap-3">
+                    <span className="landing-step-number">01</span>
+                    <div><p className="text-sm font-extrabold text-[#241D31]">Paste the request</p><p className="mt-1 text-xs leading-5 text-[#777184]">Start with the client's original message.</p></div>
+                  </div>
+                  <div className="flex gap-3">
+                    <span className="landing-step-number">02</span>
+                    <div><p className="text-sm font-extrabold text-[#241D31]">Review what is unclear</p><p className="mt-1 text-xs leading-5 text-[#777184]">Check evidence, unknowns and client questions.</p></div>
+                  </div>
+                  <div className="flex gap-3">
+                    <span className="landing-step-number">03</span>
+                    <div><p className="text-sm font-extrabold text-[#241D31]">Prepare the brief</p><p className="mt-1 text-xs leading-5 text-[#777184]">Record decisions and organise deliverables.</p></div>
+                  </div>
+                </div>
+              </div>
+              <div className="landing-note flex flex-col gap-3 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                <div>
+                  <p className="text-sm font-extrabold text-[#241D31]">Better questions make better project starts.</p>
+                  <p className="mt-1 text-xs leading-5 text-[#777184]">Use BriefReady as a structured first review, then confirm every important decision with your client.</p>
+                </div>
+                <button type="button" onClick={() => setWorkspace("analysis")} className="shrink-0 rounded-xl bg-[#7654E8] px-5 py-3 text-xs font-extrabold text-white shadow-md shadow-[#7654E8]/20 transition hover:-translate-y-0.5 hover:bg-[#5D3ACB]">Start an analysis <span aria-hidden="true">→</span></button>
+              </div>
+            </section>
+
             <section id="client-request" className="mt-6 rounded-2xl border border-[#E8EDF2] bg-white p-5 shadow-[0_4px_18px_rgba(55,45,70,0.045)] sm:p-7">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#526B87]">01 / Start here</p><h2 className="mt-1 text-xl font-black sm:text-2xl">Client request</h2><p className="mt-1 text-sm text-slate-500">Paste the original message. Keep the client's words intact.</p></div>
