@@ -150,3 +150,24 @@ main[data-workspace="home"] section[aria-labelledby="product-status"] { display:
 main[data-workspace="home"] #product-status { display: block; }
 main[data-workspace="home"] #overview a[href="#client-request"] { display: none; }
 main[data-workspace="home"] #overview button { box-shadow: 0 5px 16px rgba(73,55,67,.14); }
+
+
+/* Clear active navigation state on desktop and mobile */
+main[data-workspace="home"] aside nav button:nth-child(1),
+main[data-workspace="analysis"] aside nav button:nth-child(2),
+main[data-workspace="clarification"] aside nav button:nth-child(3),
+main[data-workspace="brief"] aside nav button:nth-child(4),
+main[data-workspace="changes"] aside nav button:nth-child(5) {
+  background: rgba(255,255,255,.16);
+  border-color: rgba(255,255,255,.12);
+  color: #fff;
+}
+main[data-workspace="home"] header nav button:nth-child(1),
+main[data-workspace="analysis"] header nav button:nth-child(2),
+main[data-workspace="clarification"] header nav button:nth-child(3),
+main[data-workspace="brief"] header nav button:nth-child(4),
+main[data-workspace="changes"] header nav button:nth-child(5) {
+  background: #F8E9E7;
+  color: #87545D;
+}
+main header nav { scrollbar-width: thin; scrollbar-color: #E8D8D5 transparent; }
