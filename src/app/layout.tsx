@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BriefReady | Creative Project Command Centre",
-  description: "Turn vague client requests into clear, evidence-checked project briefs.",
+  title: "BriefReady | Client Brief & Project Clarity Workspace",
+  description: "Organise client requests, flag unclear requirements, record decisions, and prepare editable project briefs.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
