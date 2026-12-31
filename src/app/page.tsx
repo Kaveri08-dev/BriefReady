@@ -498,7 +498,8 @@ export default function Home() {
             <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#7F91AD]">Workspace</p>
             <nav className="space-y-1 text-sm">
               <a href="#overview" className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-3 font-semibold text-white"><span className="text-[#8BF0E9]">⌂</span> Home</a>
-              <a href="#analysis" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>▦</span> Request analysis</a>
+              <a href="#client-request" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>✦</span> New analysis</a>
+              <a href="#saved-analyses" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>▣</span> My projects</a>
               <a href="#spotlight" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>✳</span> Ambiguity spotlight</a>
               <a href="#questions" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>↗</span> Priority questions</a>
               <a href="#brief" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[#C7D2E2] transition hover:bg-white/10 hover:text-white"><span>▤</span> Project brief</a>
