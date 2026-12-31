@@ -145,7 +145,7 @@ export default function FeaturesPage() {
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 py-8 text-xs text-[#8B8498]">
-          <p>© {new Date().getFullYear()} BriefReady. Clarity before creation.</p>
+          <p>© 2026 BriefReady. Clarity before creation.</p>
           <Link href="/" className="font-semibold text-[#7654E8] hover:underline">Return to workspace</Link>
         </footer>
       </div>
