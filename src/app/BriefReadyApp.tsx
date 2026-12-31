@@ -368,6 +368,32 @@ export default function Home() {
     setNotice("Analysis updated. Review every item before sharing the brief.");
   }
 
+  function openDemoProject() {
+    const demoMessage = sampleMessage;
+    const result = buildAnalysis(demoMessage);
+    setMessage(demoMessage);
+    setFindings(result.findings);
+    setQuestions(result.questions);
+    setDeliverables(result.deliverables);
+    setCompleted([]);
+    setSummary(
+      "SAMPLE PROJECT BRIEF\\n\\nClient request:\\n" + demoMessage +
+      "\\n\\nConfirmed points: " + result.findings.filter((item) => item.category === "Confirmed").length +
+      "\\nUnclear points: " + result.findings.filter((item) => item.category === "Unclear").length +
+      "\\nMissing decisions: " + result.findings.filter((item) => item.category === "Missing").length +
+      "\\n\\nThis is an example analysis. Review every finding and confirm decisions with the client."
+    );
+    setReplyLog([]);
+    setClientReply("");
+    setUpdateMessage("");
+    setChangeReport(null);
+    setPreviousMessage("");
+    setAnalyzed(true);
+    setNotice("Sample project loaded. Explore the findings and questions, then try editing the brief.");
+    setWorkspace("analysis");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function recordReply() {
     if (!clientReply.trim()) {
       setNotice("Enter the client's reply first.");
@@ -712,6 +738,32 @@ export default function Home() {
                   <p className="mt-1 text-xs leading-5 text-[#777184]">Use BriefReady as a structured first review, then confirm every important decision with your client.</p>
                 </div>
                 <button type="button" onClick={() => setWorkspace("analysis")} className="shrink-0 rounded-xl bg-[#7654E8] px-5 py-3 text-xs font-extrabold text-white shadow-md shadow-[#7654E8]/20 transition hover:-translate-y-0.5 hover:bg-[#5D3ACB]">Start an analysis <span aria-hidden="true">→</span></button>
+              </div>
+            </section>
+
+            <section id="sample-project" className="mt-7 overflow-hidden rounded-3xl border border-[#E8E2F1] bg-white shadow-[0_12px_35px_rgba(45,35,70,0.06)]">
+              <div className="grid gap-0 lg:grid-cols-[1.05fr_.95fr]">
+                <div className="p-6 sm:p-8">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#7654E8]">Explore a sample project</p>
+                  <h2 className="mt-2 text-2xl font-black tracking-tight text-[#241D31] sm:text-3xl">See a client request become a clearer plan.</h2>
+                  <p className="mt-3 max-w-xl text-sm leading-6 text-[#777184]">Try a realistic photography website request and explore how BriefReady separates stated requirements, unclear wording and missing decisions. No sign-up or client data needed.</p>
+                  <button type="button" onClick={openDemoProject} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#7654E8] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-[#7654E8]/20 transition hover:-translate-y-0.5 hover:bg-[#5D3ACB]">Explore the sample analysis <span aria-hidden="true">→</span></button>
+                  <p className="mt-3 text-[11px] leading-5 text-[#8B8498]">This loads example content into the current workspace. Your previous unsaved active project may be replaced, so save it first if you need to keep it.</p>
+                </div>
+                <div className="bg-[#F7F5FC] p-6 sm:p-8">
+                  <div className="rounded-2xl border border-[#E8E2F1] bg-white p-5 shadow-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#777184]">Example client message</span>
+                      <span className="rounded-full bg-[#EEE9FF] px-2.5 py-1 text-[10px] font-bold text-[#5D3ACB]">Photography website</span>
+                    </div>
+                    <p className="mt-4 text-sm leading-6 text-[#493F57]">“Hi, I need a modern and professional website for my photography business. Please include an About page, a portfolio showcase, and a contact form. The design should be simple and user-friendly. I need it ASAP. My budget is affordable.”</p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <span className="rounded-full bg-[#E5F4ED] px-3 py-1.5 text-[10px] font-bold text-[#426D66]">Explicit requirements</span>
+                      <span className="rounded-full bg-[#FFF0EC] px-3 py-1.5 text-[10px] font-bold text-[#A45F55]">Unclear wording</span>
+                      <span className="rounded-full bg-[#EEE9FF] px-3 py-1.5 text-[10px] font-bold text-[#5D3ACB]">Open decisions</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </section>
 
