@@ -254,6 +254,7 @@ export default function Home() {
   const [newDeliverable, setNewDeliverable] = useState("");
   const [notice, setNotice] = useState("");
   const [savedAnalyses, setSavedAnalyses] = useState<SavedAnalysis[]>([]);
+  const [savedSearch, setSavedSearch] = useState("");
   const [savedNotice, setSavedNotice] = useState("");
   useEffect(() => {
     try {
@@ -788,7 +789,31 @@ export default function Home() {
             <section id="saved-analyses" className="mt-7 rounded-3xl border border-[#E8EDF2] bg-white p-5 shadow-[0_12px_35px_rgba(45,52,90,0.06)] sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#607D9B]">Your workspace</p><h2 className="mt-1 text-xl font-black text-[#17243A]">Your projects</h2><p className="mt-1 text-sm text-slate-500">Pick up where you left off, or start something new.</p></div><span className="rounded-full bg-[#F1F4F7] px-3 py-1.5 text-xs font-bold text-[#607D9B]">{savedAnalyses.length} saved</span></div>
               {savedNotice && <p role="status" className="mt-3 text-xs font-semibold text-[#426D66]">{savedNotice}</p>}
-              {savedAnalyses.length ? <div className="mt-4 grid gap-3 md:grid-cols-2">{savedAnalyses.map((item) => <article key={item.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E8EDF2] bg-[#FFFFFF] p-4"><div><p className="text-sm font-bold text-[#17243A]">{item.title}{item.message.length > 58 ? "…" : ""}</p><p className="mt-1 text-xs text-slate-500">{new Date(item.createdAt).toLocaleString()} · {item.findings.length} findings · {item.questions.length} questions</p></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => openSavedAnalysis(item)} className="rounded-xl bg-[#607D9B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#4D6682]">Open analysis</button><button type="button" onClick={() => deleteSavedAnalysis(item.id)} className="rounded-xl border border-[#D5DEE7] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-[#F7F1EF]">Delete</button></div></article>)}</div> : <p className="mt-4 rounded-2xl border border-dashed border-[#D5DEE7] bg-[#FFFFFF] p-4 text-sm text-slate-500">No projects saved yet. Analyse a client request, then choose “Save analysis” to keep it here.</p>}
+              {savedAnalyses.length > 0 && (
+                <div className="mt-4">
+                  <label htmlFor="saved-project-search" className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Find a saved project</label>
+                  <input id="saved-project-search" type="search" value={savedSearch} onChange={(event) => setSavedSearch(event.target.value)} placeholder="Search project title or client message..." className="w-full rounded-xl border border-[#E8E2F1] bg-[#FBFAFD] px-4 py-3 text-sm outline-none transition placeholder:text-[#A49CAF] focus:border-[#7654E8] focus:ring-4 focus:ring-[#7654E8]/10" />
+                </div>
+              )}
+              {savedAnalyses.length ? (
+                savedAnalyses.filter((item) => (item.title + " " + item.message).toLowerCase().includes(savedSearch.trim().toLowerCase())).length ? (
+                  <div className="mt-4 grid gap-3 md:grid-cols-2">
+                    {savedAnalyses.filter((item) => (item.title + " " + item.message).toLowerCase().includes(savedSearch.trim().toLowerCase())).map((item) => (
+                      <article key={item.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E8E2F1] bg-[#FBFAFD] p-4 transition hover:border-[#CFC2FF] hover:shadow-sm">
+                        <div>
+                          <p className="text-sm font-bold text-[#241D31]">{item.title}</p>
+                          <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#777184]">{item.message}</p>
+                          <p className="mt-2 text-[11px] text-[#8B8498]">{new Date(item.createdAt).toLocaleString()} · {item.findings.length} findings · {item.questions.length} questions</p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => openSavedAnalysis(item)} className="rounded-xl bg-[#7654E8] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#5D3ACB]">Open project →</button>
+                          <button type="button" onClick={() => deleteSavedAnalysis(item.id)} className="rounded-xl border border-[#E8E2F1] px-4 py-2.5 text-xs font-semibold text-[#777184] transition hover:bg-[#FFF0EC]">Delete</button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : <p className="mt-4 rounded-2xl border border-dashed border-[#E8E2F1] bg-[#FBFAFD] p-4 text-sm text-[#777184]">No saved projects match “{savedSearch}”. Try another word.</p>
+              ) : <p className="mt-4 rounded-2xl border border-dashed border-[#E8E2F1] bg-[#FBFAFD] p-4 text-sm text-[#777184]">No projects saved yet. Analyse a client request, then choose “Save project” to keep it here.</p>}
               <p className="mt-3 text-[11px] leading-5 text-slate-400">Saved only in this browser on this device. It is not synced to an account or cloud. Avoid saving sensitive client information on a shared device.</p>
             </section>
 
